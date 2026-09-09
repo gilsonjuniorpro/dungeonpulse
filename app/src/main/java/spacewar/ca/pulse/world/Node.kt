@@ -297,9 +297,7 @@ open class Node : Updatable, Renderable {
             onUpdate(deltaSeconds)
         }
         if (!isChildrenPaused) {
-            for (child in childList) {
-                child.update(deltaSeconds)
-            }
+            forEachLiveChild { child -> child.update(deltaSeconds) }
         }
     }
 
@@ -320,9 +318,7 @@ open class Node : Updatable, Renderable {
         drawContext.setColor(color)
         onRender(drawContext, camera)
         if (isChildrenVisible) {
-            for (child in childList) {
-                child.render(drawContext, camera)
-            }
+            forEachLiveChild { child -> child.render(drawContext, camera) }
         }
         drawContext.popTransform()
     }
@@ -374,8 +370,21 @@ open class Node : Updatable, Renderable {
     /** Marks this node and every descendant's world transform as needing rebuild. */
     private fun markWorldTransformDirty() {
         isWorldTransformDirty = true
-        for (child in childList) {
-            child.markWorldTransformDirty()
+        forEachLiveChild { child -> child.markWorldTransformDirty() }
+    }
+
+    /**
+     * Walks a snapshot of [childList] so [onUpdate] can attach or detach without crashing.
+     *
+     * Skips children that left this parent after the snapshot was taken.
+     *
+     * @param action visitor
+     */
+    private fun forEachLiveChild(action: (Node) -> Unit) {
+        if (childList.isEmpty()) return
+        val snapshot = childList.toTypedArray()
+        for (child in snapshot) {
+            if (child.parent === this) action(child)
         }
     }
 }
