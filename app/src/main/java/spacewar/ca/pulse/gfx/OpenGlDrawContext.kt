@@ -94,6 +94,7 @@ class OpenGlDrawContext : DrawContext {
         texCoords.put(6, u1)
         texCoords.put(7, v1)
         graphics.glEnable(GL10.GL_TEXTURE_2D)
+        graphics.glTexEnvf(GL10.GL_TEXTURE_ENV, GL10.GL_TEXTURE_ENV_MODE, GL10.GL_MODULATE.toFloat())
         graphics.glBindTexture(GL10.GL_TEXTURE_2D, texture.name)
         graphics.glPushMatrix()
         graphics.glTranslatef(x, y, 0f)
