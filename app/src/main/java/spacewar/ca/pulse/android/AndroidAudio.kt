@@ -6,6 +6,7 @@
 package spacewar.ca.pulse.android
 
 import android.content.Context
+import android.content.res.AssetFileDescriptor
 import android.media.AudioAttributes
 import android.media.MediaPlayer
 import android.media.SoundPool
@@ -67,6 +68,21 @@ class AndroidSample(
      */
     fun setPlaybackRate(rate: Float) {
         if (streamId != 0) soundPool.setRate(streamId, rate.coerceIn(0.5f, 2f))
+    }
+
+    /**
+     * Starts a looping stream once SoundPool has finished loading, then keeps
+     * the live rate and mixer level in sync. Safe to call every frame.
+     *
+     * @param rate SoundPool speed from 0.5 to 2
+     */
+    fun ensureLoop(rate: Float) {
+        if (streamId != 0) {
+            setPlaybackRate(rate)
+            applyStreamLevel()
+            return
+        }
+        play(loop = true, rate = rate)
     }
 
     override fun stop() {
@@ -156,6 +172,7 @@ class AndroidAudio(
     maxStreams: Int = 8,
 ) : Disposable {
     private val appContext = context.applicationContext
+    private val pendingFds = HashMap<Int, AssetFileDescriptor>()
     private val soundPool = SoundPool.Builder()
         .setMaxStreams(maxStreams)
         .setAudioAttributes(
@@ -165,6 +182,13 @@ class AndroidAudio(
                 .build(),
         )
         .build()
+        .also { pool ->
+            pool.setOnLoadCompleteListener { _, sampleId, _ ->
+                synchronized(pendingFds) {
+                    pendingFds.remove(sampleId)?.close()
+                }
+            }
+        }
 
     /**
      * Loads a short effect from a raw resource.
@@ -183,8 +207,10 @@ class AndroidAudio(
      */
     fun sampleFromAsset(assetPath: String): AndroidSample {
         val descriptor = appContext.assets.openFd(assetPath)
-        val soundId = soundPool.load(descriptor.fileDescriptor, descriptor.startOffset, descriptor.length, 1)
-        descriptor.close()
+        val soundId = soundPool.load(descriptor, 1)
+        synchronized(pendingFds) {
+            pendingFds[soundId] = descriptor
+        }
         return AndroidSample(soundPool, soundId, mixer)
     }
 
@@ -214,6 +240,10 @@ class AndroidAudio(
     }
 
     override fun dispose() {
+        synchronized(pendingFds) {
+            pendingFds.values.forEach { runCatching { it.close() } }
+            pendingFds.clear()
+        }
         soundPool.release()
     }
 }
