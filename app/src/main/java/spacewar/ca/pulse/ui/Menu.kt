@@ -80,7 +80,8 @@ class TextButton(
     }
 
     /**
-     * Routes a pointer in this node's parent space.
+     * Routes a pointer in world space (same coordinates as
+     * [spacewar.ca.pulse.Pulse.handlePointer] on a stage).
      *
      * @param pointer event
      * @return true when consumed
