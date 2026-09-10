@@ -54,6 +54,9 @@ class FixedStep(
     var leftoverSeconds: Float = 0f
         private set
 
+    /** Blend 0..1 between the last completed step and the next, for interpolated drawing. */
+    val alpha: Float get() = leftoverSeconds / stepSeconds
+
     override fun consume(deltaSeconds: Float, onUpdate: (Float) -> Unit) {
         leftoverSeconds += deltaSeconds
         var catchUp = 0

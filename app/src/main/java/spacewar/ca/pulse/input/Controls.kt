@@ -173,3 +173,55 @@ class NodeHotspot(
 
     override fun onPointer(pointer: Pointer): Boolean = sink.onPointer(pointer)
 }
+
+/**
+ * Four-way digital pad (AndEngine DigitalOnScreenControl equivalent).
+ *
+ * @param centerX origin X
+ * @param centerY origin Y
+ * @param radius capture radius
+ * @param onMove unit axis callback, (0,0) on release
+ */
+class DigitalPad(
+    var centerX: Float,
+    var centerY: Float,
+    var radius: Float,
+    var onMove: (Float, Float) -> Unit = { _, _ -> },
+) : Hotspot {
+    /** -1, 0, or 1. */
+    var axisX: Float = 0f
+        private set
+
+    /** -1, 0, or 1. */
+    var axisY: Float = 0f
+        private set
+
+    override fun contains(x: Float, y: Float): Boolean {
+        val dx = x - centerX
+        val dy = y - centerY
+        return dx * dx + dy * dy <= radius * radius
+    }
+
+    override fun onPointer(pointer: Pointer): Boolean {
+        if (pointer.kind == Pointer.Kind.Up || pointer.kind == Pointer.Kind.Cancel) {
+            axisX = 0f
+            axisY = 0f
+            onMove(0f, 0f)
+            return true
+        }
+        val dx = pointer.x - centerX
+        val dy = pointer.y - centerY
+        axisX = when {
+            dx > radius * 0.33f -> 1f
+            dx < -radius * 0.33f -> -1f
+            else -> 0f
+        }
+        axisY = when {
+            dy > radius * 0.33f -> 1f
+            dy < -radius * 0.33f -> -1f
+            else -> 0f
+        }
+        onMove(axisX, axisY)
+        return true
+    }
+}

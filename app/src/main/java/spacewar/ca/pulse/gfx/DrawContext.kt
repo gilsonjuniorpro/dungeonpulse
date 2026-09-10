@@ -9,6 +9,21 @@ import spacewar.ca.pulse.math.AffineMatrix
 import spacewar.ca.pulse.math.RgbaColor
 import spacewar.ca.pulse.view.Camera
 
+/** How a draw combines with pixels already in the framebuffer. */
+enum class BlendMode {
+    /** Standard source-over alpha. */
+    Alpha,
+
+    /** Additive glow, used by lights and sparks. */
+    Add,
+
+    /** Multiply, used by shadows and overlays. */
+    Multiply,
+
+    /** No blending; destination is replaced. */
+    Off,
+}
+
 /**
  * Immediate-mode drawing surface.
  *
@@ -25,6 +40,33 @@ import spacewar.ca.pulse.view.Camera
  * ```
  */
 interface DrawContext {
+    /**
+     * Prepares the backend for a frame using [camera] as the projection.
+     *
+     * @param camera view into the world
+     */
+    fun beginFrame(camera: Camera) {}
+
+    /** Flushes pending draws for this frame. */
+    fun endFrame() {}
+
+    /**
+     * Sets how incoming pixels combine with the framebuffer.
+     *
+     * @param mode blend equation
+     */
+    fun setBlend(mode: BlendMode) {}
+
+    /**
+     * Restricts drawing to a surface-pixel rectangle, or disables scissor when [width] is 0.
+     *
+     * @param x left in surface pixels
+     * @param y top in surface pixels
+     * @param width width in pixels; 0 disables
+     * @param height height in pixels
+     */
+    fun scissor(x: Int, y: Int, width: Int, height: Int) {}
+
     /**
      * Fills the surface with [color].
      *

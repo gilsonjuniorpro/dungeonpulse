@@ -30,6 +30,7 @@ import spacewar.ca.pulse.world.Node
  * @param secondHeight second local height
  * @param inset size multiplier applied to the first box when not oriented
  * @param isOriented when true, uses rotated boxes
+ * @param onExit called the frame overlap ends
  * @param onEnter called the frame overlap starts
  */
 class Overlap(
@@ -41,6 +42,7 @@ class Overlap(
     var secondHeight: Float,
     var inset: Float = 1f,
     var isOriented: Boolean = false,
+    var onExit: () -> Unit = {},
     var onEnter: () -> Unit,
 ) : Updatable {
     /** When false, [update] does nothing. */
@@ -64,6 +66,7 @@ class Overlap(
             )
         }
         if (hit && !isOverlapping) onEnter()
+        if (!hit && isOverlapping) onExit()
         isOverlapping = hit
     }
 }
