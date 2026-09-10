@@ -33,6 +33,7 @@ import spacewar.ca.pulse.path.GridCell
 import spacewar.ca.pulse.phys.ArcadeBody
 import spacewar.ca.pulse.phys.ArcadeWorld
 import spacewar.ca.pulse.tile.TmxLoader
+import spacewar.ca.pulse.ui.attachMenu
 import spacewar.ca.pulse.world.Node
 import kotlin.random.Random
 
@@ -156,6 +157,25 @@ class ArcadeWorldTest {
         world.add(body)
         world.update(0.5f)
         assertTrue(node.y > 0f)
+    }
+
+    @Test
+    fun bounceDoesNotFlipAlreadySeparatingBody() {
+        val moving = Node().also { it.setPosition(0f, 0f) }
+        val wall = Node().also { it.setPosition(8f, 0f) }
+        val dynamic = ArcadeBody(moving, 10f, 10f).also {
+            it.bounce = 1f
+            it.velocity.setVelocity(40f, 0f)
+        }
+        val solid = ArcadeBody(wall, 10f, 10f).also { it.isDynamic = false }
+        val world = ArcadeWorld()
+        world.add(dynamic)
+        world.add(solid)
+        world.update(0.016f)
+        assertTrue(dynamic.velocity.velocityX < 0f)
+        val afterHit = dynamic.velocity.velocityX
+        world.update(0.016f)
+        assertEquals(afterHit, dynamic.velocity.velocityX, 0.0001f)
     }
 }
 
@@ -286,5 +306,46 @@ class ColorToTest {
         )
         node.update(1f)
         assertEquals(1f, node.color.red, 0.01f)
+    }
+}
+
+class TileMapDrawTest {
+    @Test
+    fun emptyGidIsSkippedAndSolidFallbackDraws() {
+        val region = spacewar.ca.pulse.gfx.TextureRegion(0, 0, 16, 16, 0f, 0f, 1f, 1f)
+        val layer = spacewar.ca.pulse.tile.TileLayer("ground", 2, 1, intArrayOf(1, 0))
+        val map = spacewar.ca.pulse.tile.TileMap(16f, 16f, listOf(layer), mapOf(1 to region))
+        val draw = spacewar.ca.pulse.gfx.RecordingDrawContext()
+        map.render(draw, spacewar.ca.pulse.view.Camera(0f, 0f, 32f, 16f))
+        assertTrue(draw.commands.any { it.startsWith("rectangle(0.0,0.0,16.0,16.0)") })
+        assertFalse(draw.commands.any { it.startsWith("rectangle(16.0,0.0,16.0,16.0)") })
+    }
+}
+
+class PointLightTest {
+    @Test
+    fun intensityFallsOffToZeroAtRadius() {
+        val light = spacewar.ca.pulse.light.PointLight(10f)
+        assertEquals(1f, light.intensityAt(0f, 0f), 0.001f)
+        assertEquals(0f, light.intensityAt(10f, 0f), 0.001f)
+        assertTrue(light.intensityAt(5f, 0f) in 0.4f..0.6f)
+    }
+}
+
+class MenuListTest {
+    @Test
+    fun clickFiresOnReleaseInsideButton() {
+        var clicks = 0
+        val button = spacewar.ca.pulse.ui.TextButton(width = 80f, height = 24f).also {
+            it.onClick = { clicks++ }
+        }
+        val menu = spacewar.ca.pulse.ui.MenuList()
+        menu.addItem(button)
+        menu.setPosition(10f, 20f)
+        val stage = spacewar.ca.pulse.world.Stage()
+        stage.attachMenu(menu)
+        assertTrue(stage.handlePointer(spacewar.ca.pulse.input.Pointer(0, 12f, 22f, spacewar.ca.pulse.input.Pointer.Kind.Down)))
+        assertTrue(stage.handlePointer(spacewar.ca.pulse.input.Pointer(0, 12f, 22f, spacewar.ca.pulse.input.Pointer.Kind.Up)))
+        assertEquals(1, clicks)
     }
 }
