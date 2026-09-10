@@ -122,7 +122,44 @@ class ParallaxBackground : Background {
     override fun render(drawContext: DrawContext, camera: Camera) {
         drawContext.clear(color)
         for (band in bandList) {
-            band.node.render(drawContext, camera)
+            stampBand(band, drawContext, camera, 0f, 0f)
+            if (band.wrapWidth > 0f) {
+                stampBand(band, drawContext, camera, band.wrapWidth, 0f)
+                stampBand(band, drawContext, camera, -band.wrapWidth, 0f)
+            }
+            if (band.wrapHeight > 0f) {
+                stampBand(band, drawContext, camera, 0f, band.wrapHeight)
+                stampBand(band, drawContext, camera, 0f, -band.wrapHeight)
+            }
         }
+    }
+
+    /**
+     * Draws [band] offset by [deltaX], [deltaY] without leaving the node there.
+     *
+     * @param band layer
+     * @param drawContext destination
+     * @param camera view
+     * @param deltaX extra X
+     * @param deltaY extra Y
+     */
+    private fun stampBand(
+        band: Band,
+        drawContext: DrawContext,
+        camera: Camera,
+        deltaX: Float,
+        deltaY: Float,
+    ) {
+        if (deltaX == 0f && deltaY == 0f) {
+            band.node.render(drawContext, camera)
+            return
+        }
+        val savedX = band.node.x
+        val savedY = band.node.y
+        band.node.x = savedX + deltaX
+        band.node.y = savedY + deltaY
+        band.node.render(drawContext, camera)
+        band.node.x = savedX
+        band.node.y = savedY
     }
 }
