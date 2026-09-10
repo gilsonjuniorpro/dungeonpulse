@@ -20,8 +20,8 @@ import spacewar.ca.pulse.world.Stage
  * Activity host for a Pulse game: window flags, orientation, GL view, and lifecycle.
  *
  * Subclass this, return a runtime from [onBoot], then supply [onStage], [onScreen], or both.
- * Assets load in [onAssets] before the stage is attached. [onPause] / [onResume] pause the loop;
- * [onDestroy] disposes Pulse.
+ * Assets load in [onAssets] before the GL surface is created so PNG decode does not
+ * hitch the first frames. [onPause] / [onResume] pause the loop; [onDestroy] disposes Pulse.
  *
  * Typical use:
  * ```
@@ -51,7 +51,7 @@ abstract class PulseActivity : Activity() {
     /** Builds the first [GameScreen], or null when the game is stage-driven. */
     open fun onScreen(): GameScreen? = null
 
-    /** Optional hook to load textures, sounds, and fonts before the stage is attached. */
+    /** Optional hook to load textures, sounds, and fonts before the GL surface exists. */
     open fun onAssets() {}
 
     /**
@@ -74,9 +74,9 @@ abstract class PulseActivity : Activity() {
             Layout.Landscape -> ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
             Layout.Portrait -> ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
         }
+        onAssets()
         view = PulseView(this, pulse)
         setContentView(wrapContent(view))
-        onAssets()
         pulse.stage = onStage()
         onScreen()?.let { pulse.setScreen(it) }
         pulse.start()

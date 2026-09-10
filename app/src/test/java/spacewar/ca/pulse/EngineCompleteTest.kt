@@ -169,6 +169,18 @@ class LoadQueueTest {
         queue.pump { _, item -> value = item as Int }
         assertEquals(7, value)
     }
+
+    @Test
+    fun decodeAllDrainsTheQueue() {
+        val queue = LoadQueue()
+        queue.submit("a") { 1 }
+        queue.submit("b") { 2 }
+        queue.decodeAll()
+        assertEquals(0, queue.pendingCount)
+        val values = ArrayList<Int>()
+        queue.pump { _, item -> values += item as Int }
+        assertEquals(listOf(1, 2), values)
+    }
 }
 
 class LevelLoaderTest {

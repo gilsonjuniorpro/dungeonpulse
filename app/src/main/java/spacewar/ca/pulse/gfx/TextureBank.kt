@@ -17,7 +17,8 @@ class TextureBank : Disposable {
     private val textures = ArrayList<GpuTexture>()
 
     /** How many textures are tracked. */
-    val size: Int get() = textures.size
+    val size: Int
+        get() = synchronized(textures) { textures.size }
 
     /**
      * Registers [texture] for upload and disposal.
@@ -26,28 +27,36 @@ class TextureBank : Disposable {
      * @return [texture]
      */
     fun track(texture: GpuTexture): GpuTexture {
-        textures += texture
+        synchronized(textures) {
+            textures += texture
+        }
         return texture
     }
 
     /** Uploads any texture that does not yet have a GL name. */
     fun upload() {
-        for (texture in textures) {
-            texture.upload()
+        synchronized(textures) {
+            for (texture in textures) {
+                texture.upload()
+            }
         }
     }
 
     /** Invalidates GL names after the EGL context is recreated. */
     fun forgetGpu() {
-        for (texture in textures) {
-            texture.forgetGpu()
+        synchronized(textures) {
+            for (texture in textures) {
+                texture.forgetGpu()
+            }
         }
     }
 
     override fun dispose() {
-        for (texture in textures) {
-            texture.dispose()
+        synchronized(textures) {
+            for (texture in textures) {
+                texture.dispose()
+            }
+            textures.clear()
         }
-        textures.clear()
     }
 }

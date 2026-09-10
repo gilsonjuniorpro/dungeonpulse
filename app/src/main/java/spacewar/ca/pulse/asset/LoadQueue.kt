@@ -48,6 +48,11 @@ class LoadQueue {
         }
     }
 
+    /** Runs every pending job on the calling thread. */
+    fun decodeAll() {
+        decode(pendingCount)
+    }
+
     /**
      * Applies ready results.
      *
