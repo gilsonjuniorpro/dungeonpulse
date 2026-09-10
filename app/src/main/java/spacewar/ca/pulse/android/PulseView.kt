@@ -6,6 +6,7 @@
 package spacewar.ca.pulse.android
 
 import android.content.Context
+import android.opengl.GLES20
 import android.opengl.GLSurfaceView
 import android.view.KeyEvent
 import android.view.MotionEvent
@@ -16,7 +17,7 @@ import spacewar.ca.pulse.gfx.OpenGlDrawContext
 import spacewar.ca.pulse.input.Pointer
 
 /**
- * GL surface that drives a [Pulse] runtime on the render thread.
+ * GL surface that drives a [Pulse] runtime on the render thread (OpenGL ES 2.0).
  *
  * [PulseActivity] creates this for you. Touches go to [Pulse.handleScreenTouch] first, then
  * world-space [Pulse.handlePointer]. Hardware keys and mouse-wheel scroll hit [Pulse.input].
@@ -31,6 +32,7 @@ class PulseView(
     private val drawContext = OpenGlDrawContext()
 
     init {
+        setEGLContextClientVersion(2)
         setEGLConfigChooser(8, 8, 8, 8, 0, 0)
         setRenderer(FrameRenderer())
         renderMode = RENDERMODE_CONTINUOUSLY
@@ -91,49 +93,35 @@ class PulseView(
         return pulse.handlePointer(Pointer(id, world.x, world.y, kind))
     }
 
-    /** GLSurfaceView renderer that advances and draws Pulse each frame. Created by [PulseView]; not used directly. */
+    /** GLSurfaceView renderer that advances and draws Pulse each frame. */
     private inner class FrameRenderer : Renderer {
-        override fun onSurfaceCreated(gl: GL10, config: EGLConfig?) {
-            gl.glDisable(GL10.GL_DEPTH_TEST)
-            gl.glEnable(GL10.GL_BLEND)
-            gl.glBlendFunc(GL10.GL_SRC_ALPHA, GL10.GL_ONE_MINUS_SRC_ALPHA)
-            gl.glShadeModel(GL10.GL_FLAT)
+        override fun onSurfaceCreated(gl: GL10?, config: EGLConfig?) {
+            GLES20.glDisable(GLES20.GL_DEPTH_TEST)
+            GLES20.glEnable(GLES20.GL_BLEND)
+            GLES20.glBlendFunc(GLES20.GL_SRC_ALPHA, GLES20.GL_ONE_MINUS_SRC_ALPHA)
             pulse.textures.forgetGpu()
         }
 
-        override fun onSurfaceChanged(gl: GL10, width: Int, height: Int) {
+        override fun onSurfaceChanged(gl: GL10?, width: Int, height: Int) {
             pulse.resize(width, height)
-            applyViewport(gl, width, height)
+            applyViewport()
         }
 
-        override fun onDrawFrame(gl: GL10) {
-            val camera = pulse.camera
-            gl.glViewport(0, 0, pulse.surfaceWidth, pulse.surfaceHeight)
-            gl.glClearColor(0f, 0f, 0f, 1f)
-            gl.glClear(GL10.GL_COLOR_BUFFER_BIT)
-            applyViewport(gl, pulse.surfaceWidth, pulse.surfaceHeight)
-            gl.glMatrixMode(GL10.GL_PROJECTION)
-            gl.glLoadIdentity()
-            gl.glOrthof(camera.minX, camera.maxX, camera.maxY, camera.minY, -1f, 1f)
-            gl.glMatrixMode(GL10.GL_MODELVIEW)
-            gl.glLoadIdentity()
-            drawContext.gl = gl
-            pulse.textures.upload(gl)
+        override fun onDrawFrame(gl: GL10?) {
+            applyViewport()
+            GLES20.glClearColor(0f, 0f, 0f, 1f)
+            GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT)
+            pulse.textures.upload()
             pulse.advance(System.nanoTime())
+            drawContext.beginFrame(pulse.camera)
             pulse.render(drawContext)
+            drawContext.endFrame()
         }
 
-        /**
-         * Sets the GL viewport to the letterboxed camera rectangle.
-         *
-         * @param gl GL interface
-         * @param surfaceWidth full surface width
-         * @param surfaceHeight full surface height
-         */
-        private fun applyViewport(gl: GL10, surfaceWidth: Int, surfaceHeight: Int) {
+        private fun applyViewport() {
             val camera = pulse.camera
-            val bottom = surfaceHeight - camera.surfaceY - camera.surfaceHeight
-            gl.glViewport(camera.surfaceX, bottom, camera.surfaceWidth, camera.surfaceHeight)
+            val bottom = pulse.surfaceHeight - camera.surfaceY - camera.surfaceHeight
+            GLES20.glViewport(camera.surfaceX, bottom.coerceAtLeast(0), camera.surfaceWidth, camera.surfaceHeight)
         }
     }
 }

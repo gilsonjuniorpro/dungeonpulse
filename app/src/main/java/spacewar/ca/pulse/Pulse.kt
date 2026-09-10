@@ -20,7 +20,9 @@ import spacewar.ca.pulse.view.Viewport
 import spacewar.ca.pulse.world.Stage
 
 /**
- * Pulse is Spacewar's original 2D runtime: clock, camera, stage or screens, input, audio, and assets.
+ * Pulse is an original 2D runtime: clock, camera, stage or screens, input, audio, assets,
+ * tiles, pathfinding, arcade physics, and a GLES 2 batcher.
+
  *
  * Use this as the single object the Android host ticks each frame. Build it from [PulseSettings],
  * attach a [Stage] **or** swap [GameScreen]s with [setScreen] (a screen replaces stage update/render).

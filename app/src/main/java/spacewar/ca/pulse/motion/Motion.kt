@@ -340,3 +340,104 @@ class Repeat(
         const val FOREVER = -1
     }
 }
+
+/**
+ * Follows a polyline of waypoints.
+ *
+ * @param duration total time
+ * @param points x,y pairs
+ * @param ease curve along the whole path
+ */
+class PathFollow(
+    duration: Float,
+    private val points: List<Pair<Float, Float>>,
+    ease: Ease = Ease.Linear,
+) : SpanMotion(duration, ease) {
+    override fun apply(node: Node, fraction: Float) {
+        if (points.isEmpty()) return
+        if (points.size == 1) {
+            node.setPosition(points[0].first, points[0].second)
+            return
+        }
+        val scaled = fraction * (points.size - 1)
+        val index = scaled.toInt().coerceIn(0, points.size - 2)
+        val local = scaled - index
+        val from = points[index]
+        val to = points[index + 1]
+        node.setPosition(
+            from.first + (to.first - from.first) * local,
+            from.second + (to.second - from.second) * local,
+        )
+    }
+}
+
+/**
+ * Cubic Bezier move.
+ *
+ * @param duration length
+ * @param startX start X
+ * @param startY start Y
+ * @param control1X first control X
+ * @param control1Y first control Y
+ * @param control2X second control X
+ * @param control2Y second control Y
+ * @param endX end X
+ * @param endY end Y
+ */
+class CubicBezier(
+    duration: Float,
+    private val startX: Float,
+    private val startY: Float,
+    private val control1X: Float,
+    private val control1Y: Float,
+    private val control2X: Float,
+    private val control2Y: Float,
+    private val endX: Float,
+    private val endY: Float,
+    ease: Ease = Ease.Linear,
+) : SpanMotion(duration, ease) {
+    override fun apply(node: Node, fraction: Float) {
+        val t = fraction
+        val u = 1f - t
+        val x = u * u * u * startX + 3f * u * u * t * control1X + 3f * u * t * t * control2X + t * t * t * endX
+        val y = u * u * u * startY + 3f * u * u * t * control1Y + 3f * u * t * t * control2Y + t * t * t * endY
+        node.setPosition(x, y)
+    }
+}
+
+/**
+ * Tweens [Node.color] RGB (alpha stays unless [includeAlpha]).
+ */
+class ColorTo(
+    duration: Float,
+    private val from: spacewar.ca.pulse.math.RgbaColor,
+    private val to: spacewar.ca.pulse.math.RgbaColor,
+    private val includeAlpha: Boolean = false,
+    ease: Ease = Ease.Linear,
+) : SpanMotion(duration, ease) {
+    override fun apply(node: Node, fraction: Float) {
+        from.mix(to, fraction, node.color)
+        if (!includeAlpha) node.color.alpha = from.alpha
+    }
+}
+
+/**
+ * Rotates by a delta from the angle captured on first tick.
+ */
+class RotateBy(
+    duration: Float,
+    private val deltaDegrees: Float,
+    ease: Ease = Ease.Linear,
+) : SpanMotion(duration, ease) {
+    private var start = Float.NaN
+
+    override fun apply(node: Node, fraction: Float) {
+        if (start.isNaN()) start = node.rotation
+        node.rotation = start + deltaDegrees * fraction
+    }
+
+    override fun rewind() {
+        super.rewind()
+        start = Float.NaN
+    }
+}

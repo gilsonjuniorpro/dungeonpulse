@@ -41,6 +41,24 @@ class Particle {
     /** Draw size. */
     var size: Float = 2f
 
+    /** Size at spawn. */
+    var startSize: Float = 2f
+
+    /** Size at death. */
+    var endSize: Float = 2f
+
+    /** Rotation in degrees. */
+    var rotation: Float = 0f
+
+    /** Spin in degrees per second. */
+    var angularVelocity: Float = 0f
+
+    /** Color at spawn. */
+    val startColor: RgbaColor = RgbaColor.white()
+
+    /** Color at death. */
+    val endColor: RgbaColor = RgbaColor.white()
+
     /** Current tint, including fading alpha. */
     val color: RgbaColor = RgbaColor.white()
 
@@ -59,6 +77,12 @@ class Particle {
         life = 1f
         age = 0f
         size = 2f
+        startSize = 2f
+        endSize = 2f
+        rotation = 0f
+        angularVelocity = 0f
+        startColor.set(1f, 1f, 1f, 1f)
+        endColor.set(1f, 1f, 1f, 0f)
         color.set(1f, 1f, 1f, 1f)
         isLive = false
     }
@@ -85,7 +109,13 @@ data class ParticlePlan(
     val speed: ClosedFloatingPointRange<Float> = 40f..120f,
     val angle: ClosedFloatingPointRange<Float> = 0f..360f,
     val size: ClosedFloatingPointRange<Float> = 2f..6f,
+    val endSize: ClosedFloatingPointRange<Float> = 0f..2f,
+    val spin: ClosedFloatingPointRange<Float> = 0f..0f,
     val color: RgbaColor = RgbaColor.white(),
+    val endColor: RgbaColor = RgbaColor(1f, 1f, 1f, 0f),
+    val offsetX: ClosedFloatingPointRange<Float> = 0f..0f,
+    val offsetY: ClosedFloatingPointRange<Float> = 0f..0f,
+    val radius: ClosedFloatingPointRange<Float> = 0f..0f,
 )
 
 /**
@@ -149,11 +179,14 @@ class Emitter(
         while (iterator.hasNext()) {
             val particle = iterator.next()
             particle.age += deltaSeconds
+            val lifeFraction = (particle.age / particle.life).coerceIn(0f, 1f)
             particle.velocityX += gravityX * deltaSeconds
             particle.velocityY += gravityY * deltaSeconds
             particle.x += particle.velocityX * deltaSeconds
             particle.y += particle.velocityY * deltaSeconds
-            particle.color.alpha = (1f - particle.age / particle.life).coerceIn(0f, 1f) * plan.color.alpha
+            particle.rotation += particle.angularVelocity * deltaSeconds
+            particle.size = particle.startSize + (particle.endSize - particle.startSize) * lifeFraction
+            particle.startColor.mix(particle.endColor, lifeFraction, particle.color)
             if (!particle.isAlive) {
                 iterator.remove()
                 pool.recycle(particle)
@@ -172,11 +205,22 @@ class Emitter(
     private fun spawn() {
         val particle = pool.obtain()
         particle.isLive = true
-        particle.x = origin.x
-        particle.y = origin.y
+        particle.x = origin.x + plan.offsetX.sample(random)
+        particle.y = origin.y + plan.offsetY.sample(random)
+        val spawnRadius = plan.radius.sample(random)
+        if (spawnRadius > 0f) {
+            val heading = Vector2.fromAngle(random.nextFloat() * 360f, spawnRadius)
+            particle.x += heading.x
+            particle.y += heading.y
+        }
         particle.life = plan.life.sample(random)
         particle.age = 0f
-        particle.size = plan.size.sample(random)
+        particle.startSize = plan.size.sample(random)
+        particle.endSize = plan.endSize.sample(random)
+        particle.size = particle.startSize
+        particle.angularVelocity = plan.spin.sample(random)
+        particle.startColor.set(plan.color)
+        particle.endColor.set(plan.endColor)
         particle.color.set(plan.color)
         heading.set(Vector2.fromAngle(plan.angle.sample(random), plan.speed.sample(random)))
         particle.velocityX = heading.x

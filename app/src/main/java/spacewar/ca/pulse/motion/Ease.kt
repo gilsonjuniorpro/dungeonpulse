@@ -119,6 +119,29 @@ fun interface Ease {
             }
         }
 
+        /** Elastic ease-in. */
+        val ElasticIn = Ease { fraction ->
+            1f - ElasticOut.interpolate(1f - fraction.coerceIn(0f, 1f))
+        }
+
+        /** Circular ease-in. */
+        val CircIn = Ease { fraction ->
+            val t = fraction.coerceIn(0f, 1f)
+            1f - kotlin.math.sqrt((1f - t * t).toDouble()).toFloat()
+        }
+
+        /** Circular ease-out. */
+        val CircOut = Ease { fraction ->
+            val t = fraction.coerceIn(0f, 1f)
+            kotlin.math.sqrt((1f - (t - 1f) * (t - 1f)).toDouble()).toFloat()
+        }
+
+        /** Circular ease-in-out. */
+        val CircInOut = Ease { fraction ->
+            val t = fraction.coerceIn(0f, 1f)
+            if (t < 0.5f) CircIn.interpolate(t * 2f) / 2f else 0.5f + CircOut.interpolate(t * 2f - 1f) / 2f
+        }
+
         /**
          * Piecewise bounce curve used by [BounceOut] and [BounceIn].
          *

@@ -106,6 +106,50 @@ class AndroidTextures(
         atlas.region(0, 0, atlas.contentWidth, atlas.contentHeight)
 
     /**
+     * Packs several PNGs onto one atlas page using [spacewar.ca.pulse.atlas.SkylinePacker].
+     *
+     * @param pageWidth destination width
+     * @param pageHeight destination height
+     * @param assetPaths images under `assets/`
+     * @return atlas plus a region per path, in the same order
+     */
+    fun pack(pageWidth: Int, pageHeight: Int, assetPaths: List<String>): Pair<TextureAtlas, List<TextureRegion>> {
+        val packer = spacewar.ca.pulse.atlas.SkylinePacker(pageWidth, pageHeight)
+        val bitmaps = assetPaths.map { path ->
+            assets.open(path).use { stream ->
+                BitmapFactory.decodeStream(stream) ?: error("Could not decode $path")
+            }
+        }
+        val slots = ArrayList<spacewar.ca.pulse.atlas.PackedRect>(bitmaps.size)
+        for (bitmap in bitmaps) {
+            val slot = packer.pack(bitmap.width, bitmap.height)
+                ?: error("Could not pack ${bitmap.width}x${bitmap.height} into ${pageWidth}x${pageHeight}")
+            slots += slot
+        }
+        val page = Bitmap.createBitmap(pageWidth, pageHeight, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(page)
+        for (index in bitmaps.indices) {
+            canvas.drawBitmap(bitmaps[index], slots[index].x.toFloat(), slots[index].y.toFloat(), null)
+            bitmaps[index].recycle()
+        }
+        val rgba = rgba8888(page)
+        page.recycle()
+        val gpu = bank.track(
+            GpuTexture(
+                width = pageWidth,
+                height = pageHeight,
+                contentWidth = pageWidth,
+                contentHeight = pageHeight,
+                rgba = rgba,
+            ),
+        )
+        val atlas = TextureAtlas(pageWidth, pageHeight, key = "packed", contentWidth = pageWidth, contentHeight = pageHeight)
+        atlas.gpu = gpu
+        val regions = slots.map { slot -> atlas.region(slot.x, slot.y, slot.width, slot.height) }
+        return atlas to regions
+    }
+
+    /**
      * Packs [bitmap] into a native-order RGBA8888 buffer for `glTexImage2D`.
      *
      * @param bitmap source pixels

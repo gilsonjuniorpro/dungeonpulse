@@ -6,6 +6,7 @@
 package spacewar.ca.pulse.world
 
 import spacewar.ca.pulse.Updatable
+import spacewar.ca.pulse.gfx.BlendMode
 import spacewar.ca.pulse.gfx.DrawContext
 import spacewar.ca.pulse.gfx.Renderable
 import spacewar.ca.pulse.math.AffineMatrix
@@ -97,6 +98,9 @@ open class Node : Updatable, Renderable {
 
     /** When true, children are not updated. */
     var isChildrenPaused: Boolean = false
+
+    /** How this node composites onto the framebuffer. */
+    var blend: BlendMode = BlendMode.Alpha
 
     /** Multiplicative color applied when drawing this node. */
     val color: RgbaColor = RgbaColor.white()
@@ -313,6 +317,7 @@ open class Node : Updatable, Renderable {
 
     override fun render(drawContext: DrawContext, camera: Camera) {
         if (!isVisible) return
+        drawContext.setBlend(blend)
         drawContext.pushTransform()
         drawContext.applyTransform(localTransform())
         drawContext.setColor(color)

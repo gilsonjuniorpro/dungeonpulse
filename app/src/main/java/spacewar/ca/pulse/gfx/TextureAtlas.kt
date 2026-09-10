@@ -160,7 +160,6 @@ open class AnimatedSprite(
 ) : Node() {
     /** Current frame index. */
     var index: Int = 0
-        private set
 
     /** When false, the animation is frozen on the current frame. */
     var isPlaying: Boolean = true
@@ -200,5 +199,17 @@ open class AnimatedSprite(
         index = 0
         accumulator = 0f
         isPlaying = true
+    }
+
+    /**
+     * Shows [frame] and pauses.
+     *
+     * @param frame index
+     */
+    fun setFrame(frame: Int) {
+        if (frames.isEmpty()) return
+        index = frame.coerceIn(0, frames.lastIndex)
+        accumulator = 0f
+        isPlaying = false
     }
 }
