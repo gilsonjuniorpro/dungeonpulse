@@ -74,6 +74,16 @@ class PulseTest {
     }
 
     @Test
+    fun letterboxFillsWhenSurfaceMatchesDesign() {
+        val resolutionFit = ResolutionFit.Letterbox(2340f, 1080f)
+        val view = resolutionFit.viewport(2340, 1080)
+        assertEquals(0f, view.x, 0f)
+        assertEquals(0f, view.y, 0f)
+        assertEquals(2340f, view.width, 0f)
+        assertEquals(1080f, view.height, 0f)
+    }
+
+    @Test
     fun resizeAppliesFitToCamera() {
         val runtime = pulse()
         runtime.resize(1920, 1080)
