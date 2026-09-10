@@ -30,6 +30,10 @@ class AndroidSample(
     private val mixer: Mixer,
 ) : Sample {
     override var volume: Float = 1f
+        set(value) {
+            field = value.coerceIn(0f, 1f)
+            applyStreamLevel()
+        }
 
     private var streamId: Int = 0
 
@@ -56,9 +60,25 @@ class AndroidSample(
         )
     }
 
+    /**
+     * Changes the live stream speed without restarting the clip.
+     *
+     * @param rate SoundPool speed from 0.5 to 2
+     */
+    fun setPlaybackRate(rate: Float) {
+        if (streamId != 0) soundPool.setRate(streamId, rate.coerceIn(0.5f, 2f))
+    }
+
     override fun stop() {
         if (streamId != 0) soundPool.stop(streamId)
         streamId = 0
+    }
+
+    /** Writes the mixer level onto the active stream. */
+    private fun applyStreamLevel() {
+        if (streamId == 0) return
+        val level = mixer.sampleLevel(volume)
+        soundPool.setVolume(streamId, level, level)
     }
 
     override fun release() {
