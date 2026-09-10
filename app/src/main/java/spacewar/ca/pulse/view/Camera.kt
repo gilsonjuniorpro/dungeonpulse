@@ -51,7 +51,7 @@ open class Camera(
             applyZoom()
         }
 
-    /** Screen-space stage drawn after the world. */
+    /** HUD stage drawn after the world, in camera world units. */
     var overlay: Overlay? = null
 
     /** When set, the camera center tracks this node's world position each update. */

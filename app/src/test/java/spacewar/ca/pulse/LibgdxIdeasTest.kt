@@ -408,6 +408,36 @@ class ScreenPulseTest {
     }
 
     @Test
+    fun overlayHitsLetterboxedWorldHotspot() {
+        val camera = Camera(0f, 0f, 800f, 480f)
+        val pulse = Pulse(
+            PulseSettings(camera = camera, resolutionFit = ResolutionFit.Letterbox(800f, 480f)),
+        )
+        pulse.resize(1920, 1080)
+        var overlayHits = 0
+        val overlay = spacewar.ca.pulse.world.Overlay()
+        overlay.addHotspot(
+            spacewar.ca.pulse.input.BoundingBoxHotspot(
+                spacewar.ca.pulse.math.BoundingBox(10f, 10f, 40f, 40f),
+            ) { pointer ->
+                if (pointer.kind == Pointer.Kind.Down) {
+                    overlayHits++
+                    true
+                } else {
+                    false
+                }
+            },
+        )
+        camera.overlay = overlay
+        val surface = camera.worldToSurface(20f, 20f)
+        assertTrue(pulse.handlePointer(Pointer(0, surface.x, surface.y, Pointer.Kind.Down)))
+        assertEquals(1, overlayHits)
+        overlayHits = 0
+        assertFalse(pulse.handlePointer(Pointer(0, 20f, 20f, Pointer.Kind.Down)))
+        assertEquals(0, overlayHits)
+    }
+
+    @Test
     fun handleScreenTouchHitsInput() {
         val camera = Camera(0f, 0f, 800f, 480f)
         val pulse = Pulse(
