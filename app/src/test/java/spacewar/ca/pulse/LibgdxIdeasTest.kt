@@ -106,6 +106,18 @@ class ScalingViewportTest {
         assertEquals(1920, camera.surfaceWidth)
         assertTrue(camera.width > 800f)
     }
+
+    @Test
+    fun viewportFillCoversSurface() {
+        val camera = Camera(0f, 0f, 800f, 480f)
+        val viewport = Viewport(800f, 480f, Scaling.Fill, camera)
+        viewport.apply(1920, 1080)
+        assertEquals(0, camera.surfaceX)
+        assertEquals(1920, camera.surfaceWidth)
+        assertEquals(1080, camera.surfaceHeight)
+        assertEquals(800f, camera.width, 0.01f)
+        assertTrue(camera.height < 480f)
+    }
 }
 
 class CircleCollisionTest {
@@ -252,6 +264,23 @@ class InputTest {
         detector.touchDragged(20, 0, 0)
         assertEquals(1, pans)
     }
+
+    @Test
+    fun gestureLongPress() {
+        var presses = 0
+        val detector = GestureDetector(
+            object : GestureAdapter() {
+                override fun longPress(x: Float, y: Float): Boolean {
+                    presses++
+                    return true
+                }
+            },
+            longPressSeconds = 0.2f,
+        )
+        detector.touchDown(4, 4, 0)
+        detector.update(0.25f)
+        assertEquals(1, presses)
+    }
 }
 
 class ScreenPulseTest {
@@ -278,6 +307,104 @@ class ScreenPulseTest {
         pulse.render(RecordingDrawContext())
         assertEquals(1, updates)
         assertEquals(1, renders)
+    }
+
+    @Test
+    fun setScreenSkipsStageUpdate() {
+        val camera = Camera(0f, 0f, 800f, 480f)
+        val pulse = Pulse(
+            PulseSettings(camera = camera, resolutionFit = ResolutionFit.Letterbox(800f, 480f)),
+        )
+        val stage = spacewar.ca.pulse.world.Stage()
+        val node = spacewar.ca.pulse.world.Node()
+        stage.attach(node)
+        node.addUpdater(spacewar.ca.pulse.phys.Velocity(node).also { it.setVelocity(100f, 0f) })
+        pulse.stage = stage
+        pulse.setScreen(object : ScreenAdapter() {})
+        pulse.update(0.5f)
+        assertEquals(0f, node.x, 0f)
+    }
+
+    @Test
+    fun handlePointerHitsScreenNotStage() {
+        val camera = Camera(0f, 0f, 800f, 480f)
+        val pulse = Pulse(
+            PulseSettings(camera = camera, resolutionFit = ResolutionFit.Stretch(800f, 480f)),
+        )
+        pulse.resize(800, 480)
+        var screenHits = 0
+        var stageHits = 0
+        val stage = spacewar.ca.pulse.world.Stage()
+        stage.onStagePointer = {
+            stageHits++
+            true
+        }
+        pulse.stage = stage
+        pulse.setScreen(
+            object : ScreenAdapter() {
+                override fun handlePointer(pointer: Pointer): Boolean {
+                    screenHits++
+                    return true
+                }
+            },
+        )
+        assertTrue(pulse.handlePointer(Pointer(0, 10f, 10f, Pointer.Kind.Down)))
+        assertEquals(1, screenHits)
+        assertEquals(0, stageHits)
+    }
+
+    @Test
+    fun handlePointerMapsStageToWorld() {
+        val camera = Camera(0f, 0f, 800f, 480f)
+        val pulse = Pulse(
+            PulseSettings(camera = camera, resolutionFit = ResolutionFit.Stretch(800f, 480f)),
+        )
+        pulse.resize(800, 480)
+        var worldX = -1f
+        val stage = spacewar.ca.pulse.world.Stage()
+        stage.onStagePointer = { pointer ->
+            worldX = pointer.x
+            true
+        }
+        pulse.stage = stage
+        assertTrue(pulse.handlePointer(Pointer(0, 400f, 240f, Pointer.Kind.Down)))
+        assertEquals(400f, worldX, 0.5f)
+    }
+
+    @Test
+    fun overlayConsumesBeforeScreen() {
+        val camera = Camera(0f, 0f, 800f, 480f)
+        val pulse = Pulse(
+            PulseSettings(camera = camera, resolutionFit = ResolutionFit.Stretch(800f, 480f)),
+        )
+        pulse.resize(800, 480)
+        var overlayHits = 0
+        var screenHits = 0
+        val overlay = spacewar.ca.pulse.world.Overlay()
+        overlay.addHotspot(
+            spacewar.ca.pulse.input.BoundingBoxHotspot(
+                spacewar.ca.pulse.math.BoundingBox(0f, 0f, 40f, 40f),
+            ) { pointer ->
+                if (pointer.kind == Pointer.Kind.Down) {
+                    overlayHits++
+                    true
+                } else {
+                    false
+                }
+            },
+        )
+        camera.overlay = overlay
+        pulse.setScreen(
+            object : ScreenAdapter() {
+                override fun handlePointer(pointer: Pointer): Boolean {
+                    screenHits++
+                    return true
+                }
+            },
+        )
+        assertTrue(pulse.handlePointer(Pointer(0, 10f, 10f, Pointer.Kind.Down)))
+        assertEquals(1, overlayHits)
+        assertEquals(0, screenHits)
     }
 
     @Test
@@ -312,6 +439,8 @@ class ScreenPulseTest {
         pulse.dispose()
         assertTrue(disposed)
         assertEquals(0, pulse.assets.size)
+        assertEquals(null, pulse.stage)
+        assertEquals(null, pulse.screen)
     }
 }
 
@@ -326,6 +455,20 @@ class SpriteBatchTest {
         batch.end(draw)
         assertEquals(1, batch.lastFlushCount)
         assertTrue(draw.commands.any { it.startsWith("rectangle(1.0,2.0,3.0,4.0)") })
+    }
+
+    @Test
+    fun rotatedDrawPushesTransform() {
+        val batch = SpriteBatch()
+        val draw = RecordingDrawContext()
+        batch.begin()
+        batch.draw(null, 10f, 20f, 5f, 5f, 8f, 8f, 1f, 1f, 45f)
+        batch.end(draw)
+        assertEquals(45f, batch.lastRotation, 0f)
+        assertTrue(draw.commands.contains("push"))
+        assertTrue(draw.commands.contains("apply"))
+        assertTrue(draw.commands.contains("pop"))
+        assertTrue(draw.commands.any { it.startsWith("rectangle(0.0,0.0,8.0,8.0)") })
     }
 
     @Test

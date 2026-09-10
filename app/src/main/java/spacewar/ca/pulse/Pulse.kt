@@ -13,6 +13,7 @@ import spacewar.ca.pulse.gfx.TextureBank
 import spacewar.ca.pulse.input.InputMultiplexer
 import spacewar.ca.pulse.input.Pointer
 import spacewar.ca.pulse.log.Logger
+import spacewar.ca.pulse.loop.FixedStep
 import spacewar.ca.pulse.loop.FrameClock
 import spacewar.ca.pulse.screen.GameScreen
 import spacewar.ca.pulse.view.Camera
@@ -22,7 +23,6 @@ import spacewar.ca.pulse.world.Stage
 /**
  * Pulse is an original 2D runtime: clock, camera, stage or screens, input, audio, assets,
  * tiles, pathfinding, arcade physics, and a GLES 2 batcher.
-
  *
  * Use this as the single object the Android host ticks each frame. Build it from [PulseSettings],
  * attach a [Stage] **or** swap [GameScreen]s with [setScreen] (a screen replaces stage update/render).
@@ -72,6 +72,7 @@ class Pulse(
     val clock: FrameClock = FrameClock()
 
     private val systems = mutableListOf<Updatable>()
+    private val systemsSnapshot = ArrayList<Updatable>()
     private var fpsWindowSeconds: Float = 0f
     private var fpsFrames: Int = 0
 
@@ -105,6 +106,13 @@ class Pulse(
     /** True between [start] and [pause]. */
     var isRunning: Boolean = false
         private set
+
+    /**
+     * Blend 0..1 between the last completed [FixedStep] tick and the next, for interpolated
+     * drawing. Variable and limit steppers report 1.
+     */
+    val interpolationAlpha: Float
+        get() = (settings.stepper as? FixedStep)?.alpha ?: 1f
 
     /**
      * Makes [next] the active screen. The previous screen is hidden but not disposed.
@@ -190,7 +198,9 @@ class Pulse(
         elapsedSeconds += deltaSeconds
         fpsWindowSeconds += deltaSeconds
         input.update(deltaSeconds)
-        for (system in systems) {
+        systemsSnapshot.clear()
+        systemsSnapshot.addAll(systems)
+        for (system in systemsSnapshot) {
             system.update(deltaSeconds)
         }
         camera.update(deltaSeconds)
@@ -224,15 +234,19 @@ class Pulse(
     }
 
     /**
-     * Sends a pointer event to the overlay first, then the stage.
+     * Sends a surface-pixel pointer to the overlay, then the active [screen], then the [stage]
+     * in world space.
      *
-     * @param pointer event already converted to world or overlay space
+     * @param pointer event in surface pixels
      * @return true when a listener consumed the event
      */
     fun handlePointer(pointer: Pointer): Boolean {
         val overlay = camera.overlay
         if (overlay != null && overlay.handlePointer(pointer)) return true
-        return stage?.handlePointer(pointer) ?: false
+        val activeScreen = screen
+        if (activeScreen != null) return activeScreen.handlePointer(pointer)
+        val world = camera.surfaceToWorld(pointer.x, pointer.y)
+        return stage?.handlePointer(Pointer(pointer.id, world.x, world.y, pointer.kind)) ?: false
     }
 
     /**
@@ -282,6 +296,10 @@ class Pulse(
         screen?.hide()
         screen?.dispose()
         screen = null
+        stage = null
+        systems.clear()
+        systemsSnapshot.clear()
+        input.clear()
         assets.dispose()
         textures.dispose()
         mixer.dispose()

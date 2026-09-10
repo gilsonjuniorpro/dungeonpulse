@@ -134,7 +134,7 @@ class AStar(
         bestG[start] = 0f
         val closed = HashSet<GridCell>()
         while (open.isNotEmpty()) {
-            val current = open.poll()
+            val current = open.poll() ?: break
             if (current.cell in closed) continue
             if (current.cell == goal) return unwind(cameFrom, goal)
             closed += current.cell

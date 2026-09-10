@@ -54,6 +54,19 @@ class AStarTest {
         val euclid = AStar(map, Euclidean, allowDiagonal = true).find(GridCell(0, 0), GridCell(2, 2))
         assertTrue(euclid.size < manhattan.size)
     }
+
+    @Test
+    fun emptyWhenGoalIsBlocked() {
+        val blocked = setOf(GridCell(2, 0))
+        val path = AStar(BooleanGrid.open(3, 1, blocked)).find(GridCell(0, 0), GridCell(2, 0))
+        assertTrue(path.isEmpty())
+    }
+
+    @Test
+    fun sameCellIsASingleStep() {
+        val path = AStar(BooleanGrid.open(2, 2)).find(GridCell(1, 1), GridCell(1, 1))
+        assertEquals(listOf(GridCell(1, 1)), path)
+    }
 }
 
 class TmxLoaderTest {
@@ -101,6 +114,36 @@ class CollisionWorldTest {
         second.setPosition(80f, 0f)
         world.update(0.016f)
         assertEquals(ContactPhase.Exit, phases.last())
+    }
+
+    @Test
+    fun stayWhileStillOverlapping() {
+        val world = CollisionWorld()
+        val first = Node().also { it.setPosition(0f, 0f) }
+        val second = Node().also { it.setPosition(5f, 0f) }
+        world.add(Collider(1, first, 10f, 10f))
+        world.add(Collider(2, second, 10f, 10f))
+        val phases = ArrayList<ContactPhase>()
+        world.onContact = { _, _, phase -> phases += phase }
+        world.update(0.016f)
+        world.update(0.016f)
+        world.update(0.016f)
+        assertEquals(listOf(ContactPhase.Enter, ContactPhase.Stay, ContactPhase.Stay), phases)
+    }
+
+    @Test
+    fun removeFiresExit() {
+        val world = CollisionWorld()
+        val first = Node().also { it.setPosition(0f, 0f) }
+        val second = Node().also { it.setPosition(5f, 0f) }
+        world.add(Collider(1, first, 10f, 10f))
+        world.add(Collider(2, second, 10f, 10f))
+        val phases = ArrayList<ContactPhase>()
+        world.onContact = { _, _, phase -> phases += phase }
+        world.update(0.016f)
+        world.remove(2)
+        assertEquals(ContactPhase.Exit, phases.last())
+        assertEquals(1, world.size)
     }
 }
 
