@@ -20,8 +20,8 @@ import spacewar.ca.pulse.math.MathUtils
 /**
  * Loads PNG assets into [TextureAtlas] instances padded to a power of two.
  *
- * Decode on the UI thread in [spacewar.ca.pulse.android.PulseActivity.onAssets]. GL upload
- * happens later on the render thread via [TextureBank].
+ * Decode in [spacewar.ca.pulse.android.PulseActivity.onAssets] before the GL surface exists.
+ * GPU upload happens later on the render thread via [TextureBank].
  *
  * Typical use:
  * ```

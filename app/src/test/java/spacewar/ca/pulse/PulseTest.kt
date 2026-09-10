@@ -113,6 +113,14 @@ class LoopTest {
     }
 
     @Test
+    fun fixedStepSixtyCapsCatchUp() {
+        val step = FixedStep(60)
+        var ticks = 0
+        step.consume(1f) { ticks++ }
+        assertEquals(8, ticks)
+    }
+
+    @Test
     fun limitStepDropsSurplus() {
         val step = LimitStep(10f)
         var ticks = 0
