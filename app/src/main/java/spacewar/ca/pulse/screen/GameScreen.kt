@@ -7,13 +7,15 @@ package spacewar.ca.pulse.screen
 
 import spacewar.ca.pulse.Disposable
 import spacewar.ca.pulse.gfx.DrawContext
+import spacewar.ca.pulse.input.Pointer
 
 /**
  * One full-screen state of the game (title, match, results).
  *
  * Implement this when the game is a stack of modes instead of a single [spacewar.ca.pulse.world.Stage].
- * [Pulse.setScreen] calls [show] / [hide] / [resize]. While a screen is set, Pulse updates and
- * renders the screen instead of [Pulse.stage]. Extend [ScreenAdapter] to skip unused callbacks.
+ * [spacewar.ca.pulse.Pulse.setScreen] calls [show] / [hide] / [resize]. While a screen is set, Pulse updates,
+ * renders, and routes pointers to the screen instead of [spacewar.ca.pulse.Pulse.stage]. Extend [ScreenAdapter]
+ * to skip unused callbacks.
  *
  * Typical use:
  * ```
@@ -58,6 +60,14 @@ interface GameScreen : Disposable {
      * @param drawContext destination surface
      */
     fun render(drawContext: DrawContext)
+
+    /**
+     * Receives a pointer in surface pixels after the camera overlay.
+     *
+     * @param pointer event in surface space
+     * @return true when consumed
+     */
+    fun handlePointer(pointer: Pointer): Boolean = false
 }
 
 /**
@@ -85,6 +95,8 @@ open class ScreenAdapter : GameScreen {
     override fun update(deltaSeconds: Float) = Unit
 
     override fun render(drawContext: DrawContext) = Unit
+
+    override fun handlePointer(pointer: Pointer): Boolean = false
 
     override fun dispose() = Unit
 }

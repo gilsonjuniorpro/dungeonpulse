@@ -295,8 +295,11 @@ open class Node : Updatable, Renderable {
                     if (motion.isFinished) iterator.remove()
                 }
             }
-            for (updater in updaters) {
-                updater.update(deltaSeconds)
+            if (updaters.isNotEmpty()) {
+                val snapshot = updaters.toTypedArray()
+                for (updater in snapshot) {
+                    updater.update(deltaSeconds)
+                }
             }
             onUpdate(deltaSeconds)
         }

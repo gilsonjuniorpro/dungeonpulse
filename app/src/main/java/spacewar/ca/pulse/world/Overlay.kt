@@ -8,8 +8,9 @@ package spacewar.ca.pulse.world
 /**
  * Screen-space [Stage] drawn after the world, for HUD, joysticks, and pause chrome.
  *
- * Attach it to [spacewar.ca.pulse.view.Camera.overlay]. Pointer events hit the overlay first,
- * then the world stage. Place children in camera/world units that match the overlay's own graph.
+ * Attach it to [spacewar.ca.pulse.view.Camera.overlay]. Pointer events hit the overlay first
+ * in surface pixels, then the active screen or world stage. Place overlay children in surface
+ * (or design-canvas) pixels, not world units.
  *
  * Typical use:
  * ```

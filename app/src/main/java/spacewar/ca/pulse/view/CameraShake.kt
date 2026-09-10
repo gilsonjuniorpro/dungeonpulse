@@ -27,8 +27,6 @@ class CameraShake(
     var random: Random = Random.Default,
 ) : Updatable {
     private var trauma = 0f
-    private var restX = camera.centerX
-    private var restY = camera.centerY
     private var time = 0f
 
     /** Peak offset in world units at trauma 1. */
@@ -43,20 +41,24 @@ class CameraShake(
      * @param amount 0..1 kick
      */
     fun burst(amount: Float) {
-        restX = camera.centerX
-        restY = camera.centerY
         trauma = (trauma + amount).coerceIn(0f, 1f)
     }
 
     override fun update(deltaSeconds: Float) {
-        if (trauma <= 0f) return
+        if (trauma <= 0f) {
+            camera.shakeX = 0f
+            camera.shakeY = 0f
+            return
+        }
         time += deltaSeconds
         val offset = trauma * trauma * magnitude
-        val x = restX + (random.nextFloat() * 2f - 1f) * offset
-        val y = restY + sin(time * 40f) * offset * 0.35f
-        camera.setCenter(x, y)
+        camera.shakeX = (random.nextFloat() * 2f - 1f) * offset
+        camera.shakeY = sin(time * 40f) * offset * 0.35f
         trauma = (trauma - decay * deltaSeconds).coerceAtLeast(0f)
-        if (trauma == 0f) camera.setCenter(restX, restY)
+        if (trauma == 0f) {
+            camera.shakeX = 0f
+            camera.shakeY = 0f
+        }
     }
 }
 

@@ -91,6 +91,35 @@ class PulseTest {
         assertTrue(runtime.camera.surfaceWidth < 1920)
         assertEquals(1080, runtime.camera.surfaceHeight)
     }
+
+    @Test
+    fun systemsSnapshotAllowsAddDuringUpdate() {
+        val runtime = pulse()
+        var extraTicks = 0
+        val extra = spacewar.ca.pulse.Updatable { extraTicks++ }
+        runtime.addSystem(
+            spacewar.ca.pulse.Updatable { runtime.addSystem(extra) },
+        )
+        runtime.update(0.016f)
+        assertEquals(0, extraTicks)
+        runtime.update(0.016f)
+        assertEquals(1, extraTicks)
+    }
+
+    @Test
+    fun interpolationAlphaComesFromFixedStep() {
+        val runtime = pulse(FixedStep(10))
+        runtime.start()
+        runtime.advance(0L)
+        runtime.advance(150_000_000L)
+        assertEquals(0.5f, runtime.interpolationAlpha, 0.0001f)
+    }
+
+    @Test
+    fun interpolationAlphaIsOneOnVariableStep() {
+        val runtime = pulse()
+        assertEquals(1f, runtime.interpolationAlpha, 0f)
+    }
 }
 
 class LoopTest {
@@ -101,6 +130,13 @@ class LoopTest {
         clock.advance(0L)
         val deltaSeconds = clock.advance(2_000_000_000L)
         assertEquals(0.25f, deltaSeconds, 0f)
+    }
+
+    @Test
+    fun frameClockFirstSampleIsZero() {
+        val clock = FrameClock()
+        assertEquals(0f, clock.advance(1_000_000_000L), 0f)
+        assertEquals(0.016f, clock.advance(1_016_000_000L), 0.0001f)
     }
 
     @Test

@@ -69,6 +69,17 @@ open class Camera(
     /** Viewport height on the surface, in pixels. */
     var surfaceHeight: Int = 0
 
+    /**
+     * Visual-only world offset applied to the GL projection.
+     *
+     * [CameraShake] writes this. [surfaceToWorld] and [followedNode] keep using the unshaken
+     * rectangle so HUD hits and follow-cams do not drift.
+     */
+    var shakeX: Float = 0f
+
+    /** Visual-only world offset applied to the GL projection. See [shakeX]. */
+    var shakeY: Float = 0f
+
     /** Left of the visible world rectangle. */
     val minX: Float get() = visibleBounds.left
 
@@ -92,6 +103,18 @@ open class Camera(
 
     /** Vertical center of the visible world rectangle. */
     val centerY: Float get() = visibleBounds.centerY
+
+    /** Left of the shaken projection rectangle. */
+    val renderMinX: Float get() = minX + shakeX
+
+    /** Right of the shaken projection rectangle. */
+    val renderMaxX: Float get() = maxX + shakeX
+
+    /** Top of the shaken projection rectangle. */
+    val renderMinY: Float get() = minY + shakeY
+
+    /** Bottom of the shaken projection rectangle. */
+    val renderMaxY: Float get() = maxY + shakeY
 
     /**
      * Moves the camera so its center sits at ([centerX], [centerY]).

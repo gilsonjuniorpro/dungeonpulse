@@ -93,7 +93,8 @@ class ArcadeWorld(
     }
 
     override fun update(deltaSeconds: Float) {
-        for (body in bodies) {
+        val snapshot = bodies.toTypedArray()
+        for (body in snapshot) {
             if (!body.isDynamic) continue
             body.velocity.accelerationX = gravityX
             body.velocity.accelerationY = gravityY

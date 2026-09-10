@@ -82,6 +82,9 @@ class PulseView(
     /**
      * Converts a surface pixel into world space and forwards it to Pulse.
      *
+     * Overlay and [spacewar.ca.pulse.screen.GameScreen] receive surface pixels.
+     * [Pulse.handlePointer] converts to world only for [Pulse.stage].
+     *
      * @param id pointer id
      * @param x surface X
      * @param y surface Y
@@ -89,8 +92,7 @@ class PulseView(
      */
     private fun dispatchPointer(id: Int, x: Float, y: Float, kind: Pointer.Kind): Boolean {
         if (pulse.handleScreenTouch(x, y, id, kind)) return true
-        val world = pulse.camera.surfaceToWorld(x, y)
-        return pulse.handlePointer(Pointer(id, world.x, world.y, kind))
+        return pulse.handlePointer(Pointer(id, x, y, kind))
     }
 
     /** GLSurfaceView renderer that advances and draws Pulse each frame. */

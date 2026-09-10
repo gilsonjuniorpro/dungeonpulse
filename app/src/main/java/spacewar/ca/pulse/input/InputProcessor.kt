@@ -188,7 +188,8 @@ class InputMultiplexer(
         dispatch { it.scrolled(amountX, amountY) }
 
     override fun update(deltaSeconds: Float) {
-        for (processor in processors) {
+        val snapshot = processors.toTypedArray()
+        for (processor in snapshot) {
             processor.update(deltaSeconds)
         }
     }
