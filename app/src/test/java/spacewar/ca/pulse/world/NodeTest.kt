@@ -91,6 +91,23 @@ class NodeTest {
     }
 
     @Test
+    fun updateAllowsChildToDetachItself() {
+        val root = Node()
+        val dying = object : Node() {
+            override fun onUpdate(deltaSeconds: Float) {
+                detachSelf()
+            }
+        }
+        val other = Node()
+        root.attach(dying)
+        root.attach(other)
+        root.update(0.016f)
+        assertNull(dying.parent)
+        assertEquals(1, root.children.size)
+        assertEquals(other, root.children[0])
+    }
+
+    @Test
     fun sortByZIndex() {
         val root = Node()
         val front = Node().also { it.zIndex = 2 }
