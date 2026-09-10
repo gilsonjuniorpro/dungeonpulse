@@ -234,15 +234,21 @@ class Pulse(
     }
 
     /**
-     * Sends a surface-pixel pointer to the overlay, then the active [screen], then the [stage]
-     * in world space.
+     * Sends a surface-pixel pointer to the overlay in camera world units, then the active
+     * [screen] in surface pixels, then the [stage] in world space.
+     *
+     * Overlay is drawn with the world camera, so HUD hotspots (joysticks, pause) live in the
+     * visible camera rectangle and must be hit-tested after [Camera.surfaceToWorld].
      *
      * @param pointer event in surface pixels
      * @return true when a listener consumed the event
      */
     fun handlePointer(pointer: Pointer): Boolean {
         val overlay = camera.overlay
-        if (overlay != null && overlay.handlePointer(pointer)) return true
+        if (overlay != null) {
+            val world = camera.surfaceToWorld(pointer.x, pointer.y)
+            if (overlay.handlePointer(Pointer(pointer.id, world.x, world.y, pointer.kind))) return true
+        }
         val activeScreen = screen
         if (activeScreen != null) return activeScreen.handlePointer(pointer)
         val world = camera.surfaceToWorld(pointer.x, pointer.y)

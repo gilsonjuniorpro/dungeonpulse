@@ -80,10 +80,10 @@ class PulseView(
     }
 
     /**
-     * Converts a surface pixel into world space and forwards it to Pulse.
+     * Forwards a surface-pixel touch to Pulse.
      *
-     * Overlay and [spacewar.ca.pulse.screen.GameScreen] receive surface pixels.
-     * [Pulse.handlePointer] converts to world only for [Pulse.stage].
+     * [Pulse.handleScreenTouch] and [spacewar.ca.pulse.screen.GameScreen] keep surface pixels.
+     * Overlay and [Pulse.stage] are hit-tested in camera world units.
      *
      * @param id pointer id
      * @param x surface X
