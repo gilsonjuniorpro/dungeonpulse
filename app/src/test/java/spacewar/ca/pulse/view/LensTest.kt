@@ -76,4 +76,38 @@ class CameraTest {
         assertTrue(lens.centerX > 50f)
         assertTrue(lens.centerX < 200f)
     }
+
+    @Test
+    fun shakeOffsetsProjectionWithoutMovingCenter() {
+        val lens = Camera(0f, 0f, 100f, 80f)
+        lens.setCenter(50f, 40f)
+        val node = Node()
+        node.setPosition(50f, 40f)
+        lens.followedNode = node
+        val shake = CameraShake(lens, random = kotlin.random.Random(1))
+        shake.magnitude = 20f
+        shake.decay = 0f
+        shake.burst(1f)
+        shake.update(0.016f)
+        lens.update(0.016f)
+        assertEquals(50f, lens.centerX, 0.001f)
+        assertEquals(40f, lens.centerY, 0.001f)
+        assertTrue(lens.shakeX != 0f || lens.shakeY != 0f)
+        assertEquals(lens.minX + lens.shakeX, lens.renderMinX, 0f)
+        val world = lens.surfaceToWorld(0f, 0f)
+        assertEquals(lens.minX, world.x, 0.001f)
+    }
+
+    @Test
+    fun splitViewHalvesTheSurface() {
+        val left = Camera(0f, 0f, 100f, 80f)
+        val right = Camera(0f, 0f, 100f, 80f)
+        val split = SplitView(left, right)
+        split.layout(200, 80)
+        assertEquals(0, left.surfaceX)
+        assertEquals(100, left.surfaceWidth)
+        assertEquals(100, right.surfaceX)
+        assertEquals(100, right.surfaceWidth)
+        assertEquals(80, right.surfaceHeight)
+    }
 }

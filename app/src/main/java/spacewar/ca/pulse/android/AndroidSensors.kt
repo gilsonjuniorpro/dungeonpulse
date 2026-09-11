@@ -51,13 +51,24 @@ class AndroidSensors(
     override var accuracy: Float? = null
         private set
 
+    private val rotationMatrix = FloatArray(9)
+    private val orientationValues = FloatArray(3)
+
     private val motionListener = object : SensorEventListener {
+        @Suppress("DEPRECATION")
         override fun onSensorChanged(event: SensorEvent) {
             when (event.sensor.type) {
                 Sensor.TYPE_ACCELEROMETER -> {
                     x = event.values[0]
                     y = event.values[1]
                     z = event.values[2]
+                }
+                Sensor.TYPE_GAME_ROTATION_VECTOR, Sensor.TYPE_ROTATION_VECTOR -> {
+                    SensorManager.getRotationMatrixFromVector(rotationMatrix, event.values)
+                    SensorManager.getOrientation(rotationMatrix, orientationValues)
+                    azimuth = Math.toDegrees(orientationValues[0].toDouble()).toFloat()
+                    pitch = Math.toDegrees(orientationValues[1].toDouble()).toFloat()
+                    roll = Math.toDegrees(orientationValues[2].toDouble()).toFloat()
                 }
                 Sensor.TYPE_ORIENTATION -> {
                     azimuth = event.values[0]
@@ -88,9 +99,15 @@ class AndroidSensors(
         sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)?.let {
             sensorManager.registerListener(motionListener, it, SensorManager.SENSOR_DELAY_GAME)
         }
-        @Suppress("DEPRECATION")
-        sensorManager.getDefaultSensor(Sensor.TYPE_ORIENTATION)?.let {
-            sensorManager.registerListener(motionListener, it, SensorManager.SENSOR_DELAY_GAME)
+        val rotation = sensorManager.getDefaultSensor(Sensor.TYPE_GAME_ROTATION_VECTOR)
+            ?: sensorManager.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)
+        if (rotation != null) {
+            sensorManager.registerListener(motionListener, rotation, SensorManager.SENSOR_DELAY_GAME)
+        } else {
+            @Suppress("DEPRECATION")
+            sensorManager.getDefaultSensor(Sensor.TYPE_ORIENTATION)?.let {
+                sensorManager.registerListener(motionListener, it, SensorManager.SENSOR_DELAY_GAME)
+            }
         }
         if (includeLocation) {
             try {

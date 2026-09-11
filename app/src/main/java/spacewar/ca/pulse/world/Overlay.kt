@@ -6,10 +6,12 @@
 package spacewar.ca.pulse.world
 
 /**
- * Screen-space [Stage] drawn after the world, for HUD, joysticks, and pause chrome.
+ * HUD [Stage] drawn after the world, for joysticks, combat buttons, and pause chrome.
  *
- * Attach it to [spacewar.ca.pulse.view.Camera.overlay]. Pointer events hit the overlay first,
- * then the world stage. Place children in camera/world units that match the overlay's own graph.
+ * Attach it to [spacewar.ca.pulse.view.Camera.overlay]. It is drawn with the world camera, so
+ * place children in camera world units (the visible rectangle), not raw surface pixels.
+ * [spacewar.ca.pulse.Pulse.handlePointer] converts surface touches with
+ * [spacewar.ca.pulse.view.Camera.surfaceToWorld] before hit-testing this overlay.
  *
  * Typical use:
  * ```

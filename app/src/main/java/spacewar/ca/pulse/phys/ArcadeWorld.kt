@@ -93,7 +93,8 @@ class ArcadeWorld(
     }
 
     override fun update(deltaSeconds: Float) {
-        for (body in bodies) {
+        val snapshot = bodies.toTypedArray()
+        for (body in snapshot) {
             if (!body.isDynamic) continue
             body.velocity.accelerationX = gravityX
             body.velocity.accelerationY = gravityY
@@ -192,17 +193,37 @@ class ArcadeWorld(
 
     private fun bounceX(first: ArcadeBody, second: ArcadeBody) {
         val bounce = maxOf(first.bounce, second.bounce)
-        if (first.isDynamic) first.velocity.velocityX = -first.velocity.velocityX * bounce
-        if (second.isDynamic) second.velocity.velocityX = -second.velocity.velocityX * bounce
+        val firstCenter = first.box().centerX()
+        val secondCenter = second.box().centerX()
+        if (first.isDynamic && closing(first.velocity.velocityX, firstCenter, secondCenter)) {
+            first.velocity.velocityX = -first.velocity.velocityX * bounce
+        }
+        if (second.isDynamic && closing(second.velocity.velocityX, secondCenter, firstCenter)) {
+            second.velocity.velocityX = -second.velocity.velocityX * bounce
+        }
     }
 
     private fun bounceY(first: ArcadeBody, second: ArcadeBody) {
         val bounce = maxOf(first.bounce, second.bounce)
-        if (first.isDynamic) first.velocity.velocityY = -first.velocity.velocityY * bounce
-        if (second.isDynamic) second.velocity.velocityY = -second.velocity.velocityY * bounce
+        val firstCenter = first.box().centerY()
+        val secondCenter = second.box().centerY()
+        if (first.isDynamic && closing(first.velocity.velocityY, firstCenter, secondCenter)) {
+            first.velocity.velocityY = -first.velocity.velocityY * bounce
+        }
+        if (second.isDynamic && closing(second.velocity.velocityY, secondCenter, firstCenter)) {
+            second.velocity.velocityY = -second.velocity.velocityY * bounce
+        }
     }
 }
 
 private fun BoundingBox.centerX(): Float = x + width * 0.5f
 
 private fun BoundingBox.centerY(): Float = y + height * 0.5f
+
+/**
+ * True when [velocity] along an axis is moving [from] toward [toward].
+ *
+ * Skipping the bounce when already separating stops bodies from jittering on a contact.
+ */
+private fun closing(velocity: Float, from: Float, toward: Float): Boolean =
+    velocity * (toward - from) > 0f

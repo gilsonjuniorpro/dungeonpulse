@@ -6,6 +6,7 @@
 package spacewar.ca.pulse.gfx
 
 import spacewar.ca.pulse.Disposable
+import spacewar.ca.pulse.math.AffineMatrix
 import spacewar.ca.pulse.math.RgbaColor
 
 /**
@@ -23,6 +24,7 @@ import spacewar.ca.pulse.math.RgbaColor
  */
 class SpriteBatch : Disposable {
     private val quads = ArrayList<Quad>(64)
+    private val scratch = AffineMatrix()
 
     /** True between [begin] and [end]. */
     var isDrawing: Boolean = false
@@ -71,8 +73,7 @@ class SpriteBatch : Disposable {
     /**
      * Draws [region] with scale and rotation around a local origin.
      *
-     * Rotation is recorded; the current [DrawContext] path still fills the axis-aligned
-     * destination until a textured backend lands.
+     * The flush applies a transform so rotation and scale take effect on the [DrawContext].
      *
      * @param region atlas slice
      * @param x left of the unrotated quad
@@ -97,10 +98,21 @@ class SpriteBatch : Disposable {
         scaleY: Float = 1f,
         rotationDegrees: Float = 0f,
     ) {
-        val drawnWidth = width * scaleX
-        val drawnHeight = height * scaleY
-        draw(region, x + originX - originX * scaleX, y + originY - originY * scaleY, drawnWidth, drawnHeight)
+        check(isDrawing) { "SpriteBatch.draw called before begin" }
         lastRotation = rotationDegrees
+        quads += Quad(
+            region = region,
+            x = x,
+            y = y,
+            width = width,
+            height = height,
+            color = color.copy(),
+            originX = originX,
+            originY = originY,
+            scaleX = scaleX,
+            scaleY = scaleY,
+            rotationDegrees = rotationDegrees,
+        )
     }
 
     /** Last rotation passed to the transform [draw] overload, useful in tests. */
@@ -117,16 +129,50 @@ class SpriteBatch : Disposable {
         lastFlushCount = quads.size
         for (quad in quads) {
             drawContext.setColor(quad.color)
-            val region = quad.region
-            val atlas = region?.atlas
-            if (atlas != null && region != null) {
-                drawContext.drawAtlas(atlas, region, quad.x, quad.y, quad.width, quad.height)
+            val needsTransform =
+                quad.rotationDegrees != 0f || quad.scaleX != 1f || quad.scaleY != 1f
+            if (needsTransform) {
+                drawContext.pushTransform()
+                scratch.identity()
+                scratch.translate(quad.x + quad.originX, quad.y + quad.originY)
+                if (quad.rotationDegrees != 0f) scratch.rotate(quad.rotationDegrees)
+                if (quad.scaleX != 1f || quad.scaleY != 1f) scratch.scale(quad.scaleX, quad.scaleY)
+                scratch.translate(-quad.originX, -quad.originY)
+                drawContext.applyTransform(scratch)
+                flushQuad(drawContext, quad.region, 0f, 0f, quad.width, quad.height)
+                drawContext.popTransform()
             } else {
-                drawContext.fillRectangle(quad.x, quad.y, quad.width, quad.height)
+                flushQuad(drawContext, quad.region, quad.x, quad.y, quad.width, quad.height)
             }
         }
         quads.clear()
         isDrawing = false
+    }
+
+    /**
+     * Draws one untransformed quad at ([x], [y]).
+     *
+     * @param drawContext destination
+     * @param region atlas slice, or null for a solid rectangle
+     * @param x left
+     * @param y top
+     * @param width width
+     * @param height height
+     */
+    private fun flushQuad(
+        drawContext: DrawContext,
+        region: TextureRegion?,
+        x: Float,
+        y: Float,
+        width: Float,
+        height: Float,
+    ) {
+        val atlas = region?.atlas
+        if (atlas != null) {
+            drawContext.drawAtlas(atlas, region, x, y, width, height)
+        } else {
+            drawContext.fillRectangle(x, y, width, height)
+        }
     }
 
     override fun dispose() {
@@ -151,5 +197,10 @@ class SpriteBatch : Disposable {
         val width: Float,
         val height: Float,
         val color: RgbaColor,
+        val originX: Float = 0f,
+        val originY: Float = 0f,
+        val scaleX: Float = 1f,
+        val scaleY: Float = 1f,
+        val rotationDegrees: Float = 0f,
     )
 }

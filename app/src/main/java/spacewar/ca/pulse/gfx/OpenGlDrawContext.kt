@@ -42,7 +42,7 @@ class OpenGlDrawContext : DrawContext {
 
     override fun beginFrame(camera: Camera) {
         ensureProgram()
-        writeOrtho(camera.minX, camera.maxX, camera.maxY, camera.minY, projection)
+        writeOrtho(camera.renderMinX, camera.renderMaxX, camera.renderMaxY, camera.renderMinY, projection)
         transform.identity()
         transformStack.clear()
         color = RgbaColor.white()

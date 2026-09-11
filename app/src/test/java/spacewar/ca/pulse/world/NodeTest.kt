@@ -108,6 +108,22 @@ class NodeTest {
     }
 
     @Test
+    fun updaterCanRemoveItself() {
+        val node = Node()
+        var ticks = 0
+        val updater = object : spacewar.ca.pulse.Updatable {
+            override fun update(deltaSeconds: Float) {
+                ticks++
+                node.removeUpdater(this)
+            }
+        }
+        node.addUpdater(updater)
+        node.update(0.016f)
+        node.update(0.016f)
+        assertEquals(1, ticks)
+    }
+
+    @Test
     fun sortByZIndex() {
         val root = Node()
         val front = Node().also { it.zIndex = 2 }

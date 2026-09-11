@@ -22,6 +22,8 @@ import spacewar.ca.pulse.world.Stage
  * Subclass this, return a runtime from [onBoot], then supply [onStage], [onScreen], or both.
  * Assets load in [onAssets] before the GL surface is created so PNG decode does not
  * hitch the first frames. [onPause] / [onResume] pause the loop; [onDestroy] disposes Pulse.
+ * See `app/src/main/java/spacewar/ca/pulse/README.md` for how to use Pulse, benefits,
+ * strengths, weaknesses, and the package map.
  *
  * Typical use:
  * ```

@@ -92,8 +92,21 @@ class CollisionWorld(
      * @param id body id
      */
     fun remove(id: Int) {
-        colliders.remove(id)
+        val removed = colliders.remove(id) ?: return
         hash.remove(id)
+        val iterator = contacts.iterator()
+        while (iterator.hasNext()) {
+            val key = iterator.next()
+            val firstId = unpackFirst(key)
+            val secondId = unpackSecond(key)
+            if (firstId != id && secondId != id) continue
+            iterator.remove()
+            val otherId = if (firstId == id) secondId else firstId
+            val other = colliders[otherId] ?: continue
+            val first = if (firstId == id) removed else other
+            val second = if (firstId == id) other else removed
+            onContact(first, second, ContactPhase.Exit)
+        }
     }
 
     override fun update(deltaSeconds: Float) {

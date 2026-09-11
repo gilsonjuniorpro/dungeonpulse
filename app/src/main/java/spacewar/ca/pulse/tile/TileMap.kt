@@ -79,15 +79,14 @@ class TileMap(
                     val gid = layer.gid(column, row)
                     if (gid == 0) continue
                     val region = tileset[gid] ?: continue
-                    val sheet = atlas ?: region.atlas ?: continue
-                    drawContext.drawAtlas(
-                        sheet,
-                        region,
-                        column * tileWidth,
-                        row * tileHeight,
-                        tileWidth,
-                        tileHeight,
-                    )
+                    val sheet = atlas ?: region.atlas
+                    val x = column * tileWidth
+                    val y = row * tileHeight
+                    if (sheet != null) {
+                        drawContext.drawAtlas(sheet, region, x, y, tileWidth, tileHeight)
+                    } else {
+                        drawContext.fillRectangle(x, y, tileWidth, tileHeight)
+                    }
                 }
             }
         }
