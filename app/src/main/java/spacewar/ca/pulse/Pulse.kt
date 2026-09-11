@@ -28,6 +28,10 @@ import spacewar.ca.pulse.world.Stage
  * attach a [Stage] **or** swap [GameScreen]s with [setScreen] (a screen replaces stage update/render).
  * [PulseActivity] already calls [start], [advance], [render], and [dispose].
  *
+ * Overlay HUD lives in camera world units. Pointers from the surface are remapped with
+ * [Camera.surfaceToWorld] before overlay and stage hit-testing. The repository guide is
+ * `docs/PULSE.md`.
+ *
  * Typical use:
  * ```
  * val pulse = Pulse(
