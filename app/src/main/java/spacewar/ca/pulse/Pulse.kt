@@ -29,8 +29,8 @@ import spacewar.ca.pulse.world.Stage
  * [PulseActivity] already calls [start], [advance], [render], and [dispose].
  *
  * Overlay HUD lives in camera world units. Pointers from the surface are remapped with
- * [Camera.surfaceToWorld] before overlay and stage hit-testing. The repository guide is
- * `docs/PULSE.md`.
+ * [Camera.surfaceToWorld] before overlay and stage hit-testing. The engine README is
+ * `app/src/main/java/spacewar/ca/pulse/README.md`.
  *
  * Typical use:
  * ```
