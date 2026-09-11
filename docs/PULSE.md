@@ -1,12 +1,16 @@
 # Pulse
 
-Pulse is the original 2D runtime Spacewar uses for combat. It is Kotlin, Android-only, and draws with OpenGL ES 2.0. Gilson Junior wrote it in 2026. See [NOTICE](../NOTICE).
+The full engine README — how to use it, benefits, strengths, and weaknesses — lives next to the source:
 
-This page is the engine guide. Gameplay, menus, and save data live outside `spacewar.ca.pulse`.
+**[app/src/main/java/spacewar/ca/pulse/README.md](../app/src/main/java/spacewar/ca/pulse/README.md)**
+
+This page is a short index. Gameplay, menus, and save data live outside `spacewar.ca.pulse`. License: [NOTICE](../NOTICE).
 
 **Source:** `app/src/main/java/spacewar/ca/pulse`  
 **Tests:** `app/src/test/java/spacewar/ca/pulse`  
 **Host:** `PulseActivity` → `PulseView` → `Pulse`
+
+Pulse is the original 2D Kotlin runtime Spacewar uses for combat (GLES 2, Android-only, (c) 2026 Gilson Junior).
 
 ## What it does
 
