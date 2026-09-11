@@ -528,6 +528,42 @@ class SpriteBatchTest {
         batch.end(RecordingDrawContext())
         assertEquals(2, batch.lastFlushCount)
     }
+
+    @Test
+    fun textNodeDrawsWithoutGpuAtlas() {
+        val atlas = TextureAtlas(32, 16)
+        val glyph = atlas.region(0, 0, 8, 8)
+        val font = BitmapFont(mapOf('A' to glyph), lineHeight = 8f)
+        val node = spacewar.ca.pulse.gfx.TextNode(font, "A")
+        val draw = RecordingDrawContext()
+        node.render(draw, Camera(0f, 0f, 32f, 32f))
+        assertTrue(draw.commands.any { it.startsWith("rectangle") })
+    }
+
+    @Test
+    fun strokeTextNodeDrawsOutlineThenFill() {
+        val atlas = TextureAtlas(32, 16)
+        val glyph = atlas.region(0, 0, 8, 8)
+        val font = BitmapFont(mapOf('A' to glyph), lineHeight = 8f)
+        val node = spacewar.ca.pulse.gfx.StrokeTextNode(font, "A", radius = 1f)
+        val draw = RecordingDrawContext()
+        node.render(draw, Camera(0f, 0f, 32f, 32f))
+        val quads = draw.commands.count { it.startsWith("rectangle") }
+        assertEquals(5, quads)
+    }
+}
+
+class GpuTextureCompressedTest {
+
+    @Test
+    fun setCompressedDropsRgbaPayload() {
+        val pixels = java.nio.ByteBuffer.allocateDirect(16)
+        val texture = spacewar.ca.pulse.gfx.GpuTexture(2, 2, 2, 2, pixels)
+        texture.setCompressed(byteArrayOf(1, 2, 3, 4), 0x9274)
+        org.junit.Assert.assertNull(texture.rgba)
+        assertEquals(0x9274, texture.compressedFormat)
+        assertEquals(4, texture.compressed!!.size)
+    }
 }
 
 class RecordingShapeTest {
