@@ -8,9 +8,6 @@ import dungeonpulse.ca.pulse.config.Layout
 import dungeonpulse.ca.pulse.config.PulseSettings
 import dungeonpulse.ca.pulse.config.ResolutionFit
 import dungeonpulse.ca.pulse.loop.FixedStep
-import dungeonpulse.ca.pulse.math.RgbaColor
-import dungeonpulse.ca.pulse.view.Camera
-import dungeonpulse.ca.pulse.world.ColorBackground
 import dungeonpulse.ca.pulse.world.Overlay
 import dungeonpulse.ca.pulse.world.Stage
 
@@ -36,7 +33,7 @@ data class DungeonLaunchConfig(
  */
 class PulseDungeonActivity : PulseActivity() {
     private lateinit var overlay: Overlay
-    private lateinit var loop: DungeonLoop
+    private lateinit var session: PlayableVaultSession
     private var launchConfig: DungeonLaunchConfig = DungeonLaunchConfig()
 
     override fun onBoot(): Pulse {
@@ -46,12 +43,12 @@ class PulseDungeonActivity : PulseActivity() {
             seed = intent.getLongExtra(EXTRA_SEED, 1001L),
         ).normalized()
 
-        val camera = Camera(0f, 0f, DungeonPlayfield.WIDTH, DungeonPlayfield.HEIGHT)
+        session = PlayableVaultSession(launchConfig)
         overlay = Overlay()
-        camera.overlay = overlay
+        session.cameraRig.camera.overlay = overlay
         return Pulse(
             PulseSettings(
-                camera = camera,
+                camera = session.cameraRig.camera,
                 resolutionFit = ResolutionFit.Letterbox(
                     DungeonPlayfield.WIDTH,
                     DungeonPlayfield.HEIGHT,
@@ -63,10 +60,9 @@ class PulseDungeonActivity : PulseActivity() {
     }
 
     override fun onStage(): Stage {
-        loop = DungeonLoop(launchConfig)
-        pulse.addSystem(loop)
-        val stage = Stage()
-        stage.background = ColorBackground(RgbaColor(0.051f, 0.067f, 0.090f, 1f))
+        val stage = session.buildStage(overlay)
+        pulse.addSystem(session.loop)
+        pulse.input.add(DungeonKeyInput(session))
         return stage
     }
 
