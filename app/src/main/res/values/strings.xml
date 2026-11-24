@@ -2,6 +2,61 @@
 <resources>
     <string name="app_name">Dungeon Pulse</string>
     <string name="start_title">DUNGEON PULSE</string>
-    <string name="start_subtitle">Descend into the rune-lit vaults</string>
+    <string name="start_subtitle">Top-down rune-lit vault crawler</string>
     <string name="action_enter_vault">ENTER VAULT</string>
+    <string name="action_how_to_play">HOW TO PLAY</string>
+    <string name="action_resume">RESUME</string>
+    <string name="action_restart">RETRY VAULT</string>
+    <string name="action_back_to_menu">MAIN MENU</string>
+    <string name="action_got_it">GOT IT</string>
+    <string name="action_close">CLOSE</string>
+
+    <string name="hero_select_header">CHOOSE YOUR HERO</string>
+    <string name="hero_vanguard_name">Vanguard</string>
+    <string name="hero_vanguard_role">Heavy Cleave · Aegis Slam</string>
+    <string name="hero_vanguard_desc">Wide greatsword arcs with high HP and a 360° shield shockwave.</string>
+    <string name="hero_shadow_name">Shadow</string>
+    <string name="hero_shadow_role">Twin Daggers · Phantom Blink</string>
+    <string name="hero_shadow_desc">Fastest runner firing rapid daggers and phase-slashing through foes.</string>
+    <string name="hero_arcane_name">Arcane</string>
+    <string name="hero_arcane_role">Rune Bolt · Rune Nova</string>
+    <string name="hero_arcane_desc">Piercing homing bolts, high shield, and an 8-bolt cyan nova.</string>
+    <string name="stat_hp">HP</string>
+    <string name="stat_shield">SHIELD</string>
+    <string name="stat_speed">SPEED</string>
+
+    <string name="how_to_play_title">HOW TO PLAY</string>
+    <string name="htp_controls_title">1. CONTROLS</string>
+    <string name="htp_controls_body">Drag the LEFT stick to move and aim. Tap ATTACK (sword) to strike, DASH (arrows) to dodge with brief invulnerability, and SPECIAL (star) when charged.</string>
+    <string name="htp_goal_title">2. VAULT GOAL</string>
+    <string name="htp_goal_body">Explore connected rooms via the top-right minimap. Combat rooms lock until every enemy falls. Collect the Bronze Key to unlock the golden Boss gate.</string>
+    <string name="htp_heroes_title">3. THREE HEROES</string>
+    <string name="htp_heroes_body">Vanguard excels up close with shield recovery. Shadow kites rapidly with twin blades. Arcane pierces crowds at range with homing rune bolts.</string>
+    <string name="htp_tips_title">4. SURVIVAL TIPS</string>
+    <string name="htp_tips_body">Your teal shield absorbs hits before HP. Watch for expanding red circles on the floor—dash out before Golems and Elites slam!</string>
+
+    <string name="hud_hero_vitals_fmt">%1$s · HP %2$d/%3$d · SHD %4$d</string>
+    <string name="hud_keys_fmt">Keys: %1$d</string>
+    <string name="hud_obj_explore_fmt">Cleared %1$d/%2$d rooms · Walk through an open cyan doorway</string>
+    <string name="hud_obj_combat_fmt">COMBAT · Defeat %1$d remaining foes to unlock doors</string>
+    <string name="hud_obj_unlock_boss">Key ready! Follow minimap to the red Boss room</string>
+    <string name="hud_obj_defeat_boss">BOSS VAULT · Defeat the Crypt Lord!</string>
+    <string name="hud_onboarding_hint">Drag LEFT stick to move · Tap ATTACK, DASH, or SPECIAL on the right</string>
+    <string name="hud_btn_move">MOVE</string>
+    <string name="hud_btn_attack">ATTACK</string>
+    <string name="hud_btn_dash">DASH</string>
+    <string name="hud_btn_special">SPECIAL</string>
+    <string name="hud_quick_help_body">LEFT STICK: Move &amp; aim\nATTACK: Primary weapon (hold to repeat)\nDASH: Invulnerable dodge roll\nSPECIAL: Hero skill (recharges faster on kills)\nGOAL: Clear rooms, grab the Bronze Key, and defeat the Boss!</string>
+
+    <string name="toast_room_clear">ROOM CLEARED · DOORS UNLOCKED</string>
+    <string name="toast_key_found">VAULT KEY ACQUIRED!</string>
+    <string name="toast_door_locked">LOCKED · FIND THE BRONZE KEY FIRST</string>
+    <string name="toast_boss_incoming">CRYPT LORD AWAKENS!</string>
+    <string name="toast_loot_pickup">+%1$d CREDITS</string>
+
+    <string name="pause_title">VAULT PAUSED</string>
+    <string name="pause_subtitle">Your HP, shield, and keys are preserved.</string>
+    <string name="result_victory_title">VAULT CONQUERED</string>
+    <string name="result_defeat_title">FALLEN IN THE VAULT</string>
+    <string name="result_stats_fmt">%1$s\nRooms Cleared: %2$d/%3$d · Peak Combo: x%4$d · Damage Taken: %5$d</string>
 </resources>

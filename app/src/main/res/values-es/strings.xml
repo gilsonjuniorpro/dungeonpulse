@@ -2,6 +2,61 @@
 <resources>
     <string name="app_name">Dungeon Pulse</string>
     <string name="start_title">DUNGEON PULSE</string>
-    <string name="start_subtitle">Desciende a las bóvedas iluminadas por runas</string>
+    <string name="start_subtitle">Acción top-down en bóvedas rúnicas</string>
     <string name="action_enter_vault">ENTRAR A LA BÓVEDA</string>
+    <string name="action_how_to_play">CÓMO JUGAR</string>
+    <string name="action_resume">CONTINUAR</string>
+    <string name="action_restart">REINTENTAR</string>
+    <string name="action_back_to_menu">MENÚ PRINCIPAL</string>
+    <string name="action_got_it">ENTENDIDO</string>
+    <string name="action_close">CERRAR</string>
+
+    <string name="hero_select_header">ELIGE TU HÉROE</string>
+    <string name="hero_vanguard_name">Vanguardia</string>
+    <string name="hero_vanguard_role">Tajo Pesado · Golpe Égida</string>
+    <string name="hero_vanguard_desc">Arcos amplios de espada, alta vida y onda de choque 360° con escudo.</string>
+    <string name="hero_shadow_name">Sombra</string>
+    <string name="hero_shadow_role">Dagas Dobles · Salto Fantasma</string>
+    <string name="hero_shadow_desc">El más rápido: lanza dagas veloces y atraviesa enemigos cortando.</string>
+    <string name="hero_arcane_name">Arcano</string>
+    <string name="hero_arcane_role">Rayo Rúnico · Nova Rúnica</string>
+    <string name="hero_arcane_desc">Rayos perforantes guiados, alto escudo y explosión cian de 8 rayos.</string>
+    <string name="stat_hp">VIDA</string>
+    <string name="stat_shield">ESCUDO</string>
+    <string name="stat_speed">VELOC.</string>
+
+    <string name="how_to_play_title">CÓMO JUGAR</string>
+    <string name="htp_controls_title">1. CONTROLES</string>
+    <string name="htp_controls_body">Arrastra el stick IZQUIERDO para mover y apuntar. Toca ATACAR (espada), DASH (esquiva invulnerable) y ESPECIAL (estrella) al cargarse.</string>
+    <string name="htp_goal_title">2. OBJETIVO</string>
+    <string name="htp_goal_body">Explora las salas con el minimapa superior derecho. Las salas de combate se cierran hasta vencer a todos. Obtén la Llave de Bronce para abrir al Jefe.</string>
+    <string name="htp_heroes_title">3. TRES HÉROES</string>
+    <string name="htp_heroes_body">Vanguardia domina cuerpo a cuerpo. Sombra ataca rápido a media distancia. Arcano atraviesa filas con rayos rúnicos.</string>
+    <string name="htp_tips_title">4. CONSEJOS</string>
+    <string name="htp_tips_body">El escudo cian absorbe daño antes de la vida. Esquiva los círculos rojos del suelo antes de que golpeen los Gólems y Élites.</string>
+
+    <string name="hud_hero_vitals_fmt">%1$s · HP %2$d/%3$d · ESC %4$d</string>
+    <string name="hud_keys_fmt">Llaves: %1$d</string>
+    <string name="hud_obj_explore_fmt">Salas %1$d/%2$d · Cruza una puerta cian abierta</string>
+    <string name="hud_obj_combat_fmt">COMBATE · Derrota %1$d enemigos para abrir puertas</string>
+    <string name="hud_obj_unlock_boss">¡Llave lista! Sigue el minimapa hacia la sala roja del Jefe</string>
+    <string name="hud_obj_defeat_boss">SALA DEL JEFE · ¡Derrota al Señor de la Cripta!</string>
+    <string name="hud_onboarding_hint">Arrastra a la IZQUIERDA para mover · Toca ATACAR, DASH o ESPECIAL a la derecha</string>
+    <string name="hud_btn_move">MOVER</string>
+    <string name="hud_btn_attack">ATACAR</string>
+    <string name="hud_btn_dash">DASH</string>
+    <string name="hud_btn_special">ESPECIAL</string>
+    <string name="hud_quick_help_body">STICK IZQUIERDO: Mover y apuntar\nATACAR: Arma principal (mantén pulsado)\nDASH: Esquiva invulnerable\nESPECIAL: Habilidad del héroe\nOBJETIVO: Limpia salas, toma la Llave de Bronce y vence al Jefe.</string>
+
+    <string name="toast_room_clear">SALA LIMPIA · PUERTAS ABIERTAS</string>
+    <string name="toast_key_found">¡LLAVE DE BÓVEDA OBTENIDA!</string>
+    <string name="toast_door_locked">CERRADA · BUSCA LA LLAVE DE BRONCE</string>
+    <string name="toast_boss_incoming">¡EL SEÑOR DE LA CRIPTA DESPIERTA!</string>
+    <string name="toast_loot_pickup">+%1$d CRÉDITOS</string>
+
+    <string name="pause_title">BÓVEDA EN PAUSA</string>
+    <string name="pause_subtitle">Tu vida, escudo y llaves se conservan.</string>
+    <string name="result_victory_title">BÓVEDA CONQUISTADA</string>
+    <string name="result_defeat_title">CAÍDO EN LA BÓVEDA</string>
+    <string name="result_stats_fmt">%1$s\nSalas Limpias: %2$d/%3$d · Combo Máx.: x%4$d · Daño Recibido: %5$d</string>
 </resources>
