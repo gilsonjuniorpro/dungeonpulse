@@ -144,6 +144,7 @@ class PulseDungeonActivity : PulseActivity() {
         audioBank = bank
         session.audio = bank
         ambientTrack = pulse.mixer.own(BiomeAmbientTrack(session.levelSpec.biome, pulse.mixer)).apply {
+            runCatching { loadIntoAndroid(this@PulseDungeonActivity) }
             play(loop = true)
         }
     }
@@ -167,6 +168,7 @@ class PulseDungeonActivity : PulseActivity() {
                 if (bank != null) {
                     val nextMuted = !bank.isMuted
                     bank.setMuted(nextMuted)
+                    ambientTrack?.syncVolume()
                     updateMuteLabel(nextMuted)
                 }
             }
