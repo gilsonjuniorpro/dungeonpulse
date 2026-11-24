@@ -6,19 +6,22 @@ import dungeonpulse.ca.gameplay.ExitPortalEntity
 import dungeonpulse.ca.gameplay.LootKind
 import dungeonpulse.ca.gameplay.LootPool
 import dungeonpulse.ca.gameplay.RestShrineEntity
+import dungeonpulse.ca.gameplay.SecretWallTracker
 import dungeonpulse.ca.pulse.gfx.DrawContext
 import dungeonpulse.ca.pulse.math.RgbaColor
 import dungeonpulse.ca.pulse.view.Camera
 import dungeonpulse.ca.pulse.world.Node
 
 /**
- * Renders live dungeon chests, magnetic loot drops, rest shrines, and the boss exit portal.
+ * Renders live dungeon chests, magnetic loot drops, rest shrines, secret cracked-wall alcoves,
+ * and the boss exit portal.
  */
 class VaultPropsNode(
     private val chests: () -> List<ChestEntity>,
     private val shrines: () -> List<RestShrineEntity>,
     private val lootPool: LootPool,
     private val exitPortal: () -> ExitPortalEntity?,
+    private val secretWalls: () -> SecretWallTracker? = { null },
     private val art: DungeonArtSheet? = null,
 ) : Node() {
     private val bronze = RgbaColor(0.76f, 0.56f, 0.28f, 1f)
@@ -30,6 +33,8 @@ class VaultPropsNode(
     private val creditGold = RgbaColor(0.96f, 0.78f, 0.30f, 1f)
     private val healthRed = RgbaColor(0.92f, 0.32f, 0.38f, 1f)
     private val keyGold = RgbaColor(0.98f, 0.85f, 0.40f, 1f)
+    private val crackGlow = RgbaColor(0.95f, 0.68f, 0.32f, 0.65f)
+    private val alcoveOpen = RgbaColor(0.10f, 0.26f, 0.30f, 0.92f)
 
     init {
         zIndex = 6
@@ -38,6 +43,24 @@ class VaultPropsNode(
     override fun onRender(drawContext: DrawContext, camera: Camera) {
         val sheet = art
         val useAtlas = sheet != null && sheet.atlas.gpu?.isReady == true
+
+        // Secret wall cracked-stone clues & revealed alcoves
+        val secrets = secretWalls()
+        if (secrets != null) {
+            for (spot in secrets.allSpots) {
+                if (secrets.isDiscovered(spot.id)) {
+                    drawContext.setColor(alcoveOpen)
+                    drawContext.fillRectangle(spot.x - 16f, spot.y - 12f, 32f, 24f)
+                    drawContext.setColor(runed)
+                    drawContext.strokeRectangle(spot.x - 16f, spot.y - 12f, 32f, 24f, 2f)
+                } else {
+                    drawContext.setColor(crackGlow)
+                    drawContext.strokeLine(spot.x - 10f, spot.y - 8f, spot.x + 2f, spot.y + 1f, 2f)
+                    drawContext.strokeLine(spot.x + 2f, spot.y + 1f, spot.x + 11f, spot.y - 5f, 2f)
+                    drawContext.strokeLine(spot.x + 2f, spot.y + 1f, spot.x - 4f, spot.y + 10f, 2f)
+                }
+            }
+        }
 
         // Rest shrines
         for (shrine in shrines()) {
