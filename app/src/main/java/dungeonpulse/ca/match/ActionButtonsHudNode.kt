@@ -8,7 +8,7 @@ import dungeonpulse.ca.pulse.view.Camera
 import dungeonpulse.ca.pulse.world.Node
 
 /**
- * Renders the right-hand combat action buttons (with weapon/dash/special/pause glyphs) on Pulse [Overlay].
+ * Renders the right-hand combat action buttons in overlay-local coordinates.
  */
 class ActionButtonsHudNode(
     private val chrome: DungeonChrome,
@@ -16,27 +16,27 @@ class ActionButtonsHudNode(
     private val specialReadyFraction: () -> Float = { 1f },
     private val art: DungeonArtSheet? = null,
 ) : Node() {
-    private val baseColor = RgbaColor(0.075f, 0.105f, 0.145f, 0.82f)
-    private val attackAccent = RgbaColor(0.725f, 0.545f, 0.298f, 0.95f)
-    private val dashAccent = RgbaColor(0.220f, 0.910f, 0.839f, 0.88f)
-    private val specialReady = RgbaColor(0.220f, 0.910f, 0.839f, 0.95f)
+    private val baseColor = RgbaColor(0.075f, 0.105f, 0.145f, 0.86f)
+    private val attackAccent = RgbaColor(0.725f, 0.545f, 0.298f, 0.98f)
+    private val dashAccent = RgbaColor(0.220f, 0.910f, 0.839f, 0.92f)
+    private val specialReady = RgbaColor(0.220f, 0.910f, 0.839f, 0.98f)
     private val specialCharging = RgbaColor(0.086f, 0.369f, 0.388f, 0.72f)
-    private val pauseAccent = RgbaColor(0.569f, 0.643f, 0.710f, 0.90f)
+    private val pauseAccent = RgbaColor(0.569f, 0.643f, 0.710f, 0.92f)
 
     override fun onRender(drawContext: DrawContext, camera: Camera) {
         val sheet = art
-        drawButton(drawContext, chrome.attackBox, attackAccent, 1f, sheet, sheet?.iconAttack)
-        drawButton(drawContext, chrome.dashBox, dashAccent, dashReadyFraction().coerceIn(0f, 1f), sheet, sheet?.iconDash)
+        drawButton(drawContext, chrome.localAttackBox, attackAccent, 1f, sheet, sheet?.iconAttack)
+        drawButton(drawContext, chrome.localDashBox, dashAccent, dashReadyFraction().coerceIn(0f, 1f), sheet, sheet?.iconDash)
         val sp = specialReadyFraction().coerceIn(0f, 1f)
         drawButton(
             drawContext,
-            chrome.specialBox,
+            chrome.localSpecialBox,
             if (sp >= 0.999f) specialReady else specialCharging,
             sp,
             sheet,
             sheet?.iconSpecial,
         )
-        drawButton(drawContext, chrome.pauseBox, pauseAccent, 1f, sheet, sheet?.iconPause)
+        drawButton(drawContext, chrome.localPauseBox, pauseAccent, 1f, sheet, sheet?.iconPause)
     }
 
     private fun drawButton(
@@ -51,7 +51,7 @@ class ActionButtonsHudNode(
         drawContext.fillRectangle(box.left, box.top, box.width, box.height)
         val fillHeight = box.height * fillFraction
         if (fillHeight > 0.5f) {
-            drawContext.setColor(RgbaColor(accent.red, accent.green, accent.blue, 0.32f))
+            drawContext.setColor(RgbaColor(accent.red, accent.green, accent.blue, 0.34f))
             drawContext.fillRectangle(box.left, box.bottom - fillHeight, box.width, fillHeight)
         }
         drawContext.setColor(accent)

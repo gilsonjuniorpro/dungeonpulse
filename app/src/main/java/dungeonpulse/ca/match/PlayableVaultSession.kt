@@ -309,7 +309,7 @@ class PlayableVaultSession(
         )
         pauseController = PauseController(loop)
         chrome = DungeonChrome(overlay, listener = this)
-        overlay += JoystickHudNode(chrome.joystick, art = art)
+        overlay += JoystickHudNode(chrome.joystick, art = art, localCenterX = chrome.localStickX, localCenterY = chrome.localStickY)
         overlay += ActionButtonsHudNode(
             chrome = chrome,
             dashReadyFraction = {
@@ -340,6 +340,7 @@ class PlayableVaultSession(
         stage += hero.node
         stage += TorchLightRig(floor.blueprint, DungeonPlayfield.TILE_SIZE)
         stage.sortByZIndex()
+        chrome.syncToCamera(cameraRig.camera)
         return stage
     }
 
@@ -406,6 +407,7 @@ class PlayableVaultSession(
         checkRoomClear()
         checkDoorCrossing()
         cameraRig.update(dt)
+        chrome.syncToCamera(cameraRig.camera)
     }
 
     override fun onMoveStick(axisX: Float, axisY: Float) {

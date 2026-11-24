@@ -165,9 +165,15 @@ internal fun StartVaultScreen(onEnterVault: (HeroId) -> Unit) {
 
                 Spacer(modifier = Modifier.height(20.dp))
 
-                Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
                     Button(
                         onClick = { onEnterVault(selectedHero) },
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(48.dp),
                         shape = RoundedCornerShape(8.dp),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = DungeonColors.RuneCyan,
@@ -177,11 +183,14 @@ internal fun StartVaultScreen(onEnterVault: (HeroId) -> Unit) {
                         Text(
                             text = stringResource(R.string.action_enter_vault),
                             style = MaterialTheme.typography.labelLarge,
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+                            maxLines = 1,
                         )
                     }
                     OutlinedButton(
                         onClick = { showHowToPlay = true },
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(48.dp),
                         shape = RoundedCornerShape(8.dp),
                         border = BorderStroke(1.5.dp, DungeonColors.AgedBronze),
                         colors = ButtonDefaults.outlinedButtonColors(
@@ -192,7 +201,7 @@ internal fun StartVaultScreen(onEnterVault: (HeroId) -> Unit) {
                         Text(
                             text = stringResource(R.string.action_how_to_play),
                             style = MaterialTheme.typography.labelLarge,
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                            maxLines = 1,
                         )
                     }
                 }
