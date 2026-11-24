@@ -65,7 +65,8 @@ class DungeonHudOverlay(
         keysText = labelView(12f, Color.rgb(242, 185, 86), bold = true).apply {
             setPadding(dp(14), 0, dp(14), 0)
         }
-        objectiveText = labelView(12f, Color.rgb(56, 232, 214), bold = true).apply {
+        objectiveText = labelView(11f, Color.rgb(56, 232, 214), bold = true).apply {
+            maxLines = 2
             gravity = Gravity.CENTER
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         }
@@ -95,7 +96,7 @@ class DungeonHudOverlay(
                 FrameLayout.LayoutParams.WRAP_CONTENT,
                 Gravity.TOP or Gravity.START,
             ).apply {
-                setMargins(dp(106), dp(8), dp(248), 0)
+                setMargins(dp(106), dp(6), dp(238), 0)
             },
         )
 
@@ -129,7 +130,7 @@ class DungeonHudOverlay(
                 FrameLayout.LayoutParams.WRAP_CONTENT,
                 Gravity.TOP or Gravity.CENTER_HORIZONTAL,
             ).apply {
-                topMargin = dp(62)
+                topMargin = dp(74)
             },
         )
 
