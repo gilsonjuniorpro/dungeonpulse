@@ -11,6 +11,13 @@
         android:label="@string/app_name"
         android:screenOrientation="landscape"
         android:supportsRtl="true"
-        android:theme="@style/Theme.DungeonPulse" />
+        android:theme="@style/Theme.DungeonPulse">
+
+        <activity
+            android:name=".match.PulseDungeonActivity"
+            android:exported="false"
+            android:screenOrientation="landscape"
+            android:theme="@style/Theme.DungeonPulse" />
+    </application>
 
 </manifest>
