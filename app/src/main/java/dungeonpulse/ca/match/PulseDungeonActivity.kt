@@ -8,6 +8,7 @@ import android.view.View
 import android.widget.FrameLayout
 import dungeonpulse.ca.audio.BiomeAmbientTrack
 import dungeonpulse.ca.audio.DungeonAudioBank
+import dungeonpulse.ca.gameplay.CampaignCatalog
 import dungeonpulse.ca.gameplay.HeroStatsCalculator
 import dungeonpulse.ca.model.HeroId
 import dungeonpulse.ca.pulse.Pulse
@@ -149,6 +150,28 @@ class PulseDungeonActivity : PulseActivity() {
                 showingQuickHelp = false
                 if (::session.isInitialized) session.pauseController.resume()
             }
+            onToggleMute = {
+                val bank = audioBank
+                if (bank != null) {
+                    val nextMuted = !bank.isMuted
+                    bank.setMuted(nextMuted)
+                    updateMuteLabel(nextMuted)
+                }
+            }
+            onNextVault = {
+                val nextId = (launchConfig.levelId + 1).coerceAtMost(CampaignCatalog.TOTAL_LEVELS)
+                val nextSpec = CampaignCatalog.level(nextId)
+                startActivity(
+                    createIntent(
+                        context = this@PulseDungeonActivity,
+                        levelId = nextId,
+                        heroId = launchConfig.heroId,
+                        seed = nextSpec.seed,
+                        difficultyId = launchConfig.difficultyId,
+                    ),
+                )
+                finish()
+            }
             onRestart = {
                 startActivity(
                     createIntent(
@@ -163,25 +186,11 @@ class PulseDungeonActivity : PulseActivity() {
                 )
                 finish()
             }
-            onQuitToMenu = {
-                finish()
-            }
+            onQuitToMenu = { finish() }
         }
         val root = FrameLayout(this)
-        root.addView(
-            surface,
-            FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT,
-                FrameLayout.LayoutParams.MATCH_PARENT,
-            ),
-        )
-        root.addView(
-            hudOverlay.root,
-            FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT,
-                FrameLayout.LayoutParams.MATCH_PARENT,
-            ),
-        )
+        root.addView(surface, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+        root.addView(hudOverlay.root, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
         return root
     }
 
@@ -231,7 +240,6 @@ class PulseDungeonActivity : PulseActivity() {
         const val EXTRA_DAILY_DATE_KEY: String = "dungeonpulse.extra.DAILY_DATE_KEY"
         const val EXTRA_MUTATOR_ID: String = "dungeonpulse.extra.MUTATOR_ID"
 
-        /** Builds an Intent configured to boot a specific dungeon level, hero, difficulty, and optional daily mutator. */
         fun createIntent(
             context: Context,
             levelId: Int = 1,
