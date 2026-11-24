@@ -10,17 +10,16 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -29,9 +28,12 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -51,18 +53,28 @@ import dungeonpulse.ca.R
 import dungeonpulse.ca.gameplay.HeroCatalog
 import dungeonpulse.ca.match.PulseDungeonActivity
 import dungeonpulse.ca.model.HeroId
+import dungeonpulse.ca.repository.DungeonDatabase
+import dungeonpulse.ca.repository.DungeonRepository
+import dungeonpulse.ca.ui.composables.TelemetryPill
 import dungeonpulse.ca.ui.theme.DungeonColors
 import dungeonpulse.ca.ui.theme.DungeonTheme
+import kotlinx.coroutines.launch
 
 /**
- * Brand-first gothic-tech landscape main menu with interactive hero selection and How to Play guide.
+ * Brand-first gothic-tech landscape main menu connecting Quick Play, 15-level Campaign, Armory,
+ * Daily Challenge, Achievements, Settings, Hero Selector, and How to Play guide.
  */
 class StartActivity : ComponentActivity() {
+    private var refreshTick by mutableIntStateOf(0)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val repository = DungeonRepository(DungeonDatabase.getInstance(this).dungeonDao())
         setContent {
             DungeonTheme {
                 StartVaultScreen(
+                    repository = repository,
+                    refreshTick = refreshTick,
                     onEnterVault = { heroId ->
                         startActivity(
                             PulseDungeonActivity.createIntent(
@@ -73,44 +85,72 @@ class StartActivity : ComponentActivity() {
                             ),
                         )
                     },
+                    onOpenCampaign = { startActivity(LevelSelectActivity.createIntent(this)) },
+                    onOpenArmory = { startActivity(ArmoryActivity.createIntent(this)) },
+                    onOpenDaily = { startActivity(DailyChallengeActivity.createIntent(this)) },
+                    onOpenAchievements = { startActivity(AchievementsActivity.createIntent(this)) },
+                    onOpenSettings = { startActivity(SettingsActivity.createIntent(this)) },
                 )
             }
         }
     }
+
+    override fun onResume() {
+        super.onResume()
+        refreshTick++
+    }
 }
 
 @Composable
-internal fun StartVaultScreen(onEnterVault: (HeroId) -> Unit) {
+internal fun StartVaultScreen(
+    repository: DungeonRepository? = null,
+    refreshTick: Int = 0,
+    onEnterVault: (HeroId) -> Unit,
+    onOpenCampaign: () -> Unit = {},
+    onOpenArmory: () -> Unit = {},
+    onOpenDaily: () -> Unit = {},
+    onOpenAchievements: () -> Unit = {},
+    onOpenSettings: () -> Unit = {},
+) {
     var selectedHero by remember { mutableStateOf(HeroId.Vanguard) }
     var showHowToPlay by remember { mutableStateOf(false) }
+    var credits by remember { mutableIntStateOf(0) }
+    var totalStars by remember { mutableIntStateOf(0) }
+    val scope = rememberCoroutineScope()
+
+    LaunchedEffect(repository, refreshTick) {
+        if (repository != null) {
+            val profile = repository.getProfile()
+            selectedHero = HeroId.fromWireId(profile.selectedHeroId)
+            credits = profile.credits
+            totalStars = repository.totalStars()
+        }
+    }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        // Atmospheric illustrated gothic-tech subterranean vault backdrop
         VaultCathedralBackdrop(modifier = Modifier.fillMaxSize())
 
-        Row(
+        Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 36.dp, vertical = 22.dp),
-            horizontalArrangement = Arrangement.spacedBy(28.dp),
-            verticalAlignment = Alignment.CenterVertically,
+                .padding(horizontal = 32.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.SpaceBetween,
         ) {
-            // Left: Brand crest, title, and primary CTAs
-            Column(
-                modifier = Modifier
-                    .weight(0.95f)
-                    .fillMaxHeight(),
-                verticalArrangement = Arrangement.Center,
+            // Top bar: Brand crest + live stars/credits telemetry
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    DungeonPulseCrest(modifier = Modifier.size(56.dp))
+                    DungeonPulseCrest(modifier = Modifier.size(46.dp))
                     Column {
                         Text(
                             text = stringResource(R.string.start_title),
-                            style = MaterialTheme.typography.displaySmall.copy(fontSize = 32.sp),
+                            style = MaterialTheme.typography.displaySmall.copy(fontSize = 28.sp),
                             color = DungeonColors.ParchmentInk,
                         )
                         Text(
@@ -120,124 +160,146 @@ internal fun StartVaultScreen(onEnterVault: (HeroId) -> Unit) {
                         )
                     }
                 }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TelemetryPill(stringResource(R.string.armory_stars_fmt, totalStars, 45), DungeonColors.TorchAmber)
+                    TelemetryPill(stringResource(R.string.armory_credits_fmt, credits), DungeonColors.AgedBronze)
+                }
+            }
 
-                Spacer(modifier = Modifier.height(22.dp))
-
-                val spec = HeroCatalog.spec(selectedHero)
-                Surface(
-                    color = DungeonColors.DampSlate.copy(alpha = 0.84f),
-                    shape = RoundedCornerShape(10.dp),
-                    border = BorderStroke(1.dp, DungeonColors.WeatheredAsh),
+            // Middle: Hero details + CTAs on left, 3-Hero roster on right
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+                    .padding(vertical = 10.dp),
+                horizontalArrangement = Arrangement.spacedBy(24.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    Column(modifier = Modifier.padding(14.dp)) {
-                        Text(
-                            text = heroName(selectedHero) + " — " + heroRole(selectedHero),
-                            style = MaterialTheme.typography.titleMedium,
-                            color = DungeonColors.AgedBronze,
-                        )
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text(
-                            text = heroDesc(selectedHero),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = DungeonColors.ParchmentInk.copy(alpha = 0.90f),
-                        )
-                        Spacer(modifier = Modifier.height(10.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            StatBarMini(
-                                label = stringResource(R.string.stat_hp),
-                                fraction = spec.maxHp / 140f,
-                                color = DungeonColors.CrimsonThreat,
-                                modifier = Modifier.weight(1f),
+                    val spec = HeroCatalog.spec(selectedHero)
+                    Surface(
+                        color = DungeonColors.DampSlate.copy(alpha = 0.86f),
+                        shape = RoundedCornerShape(10.dp),
+                        border = BorderStroke(1.dp, DungeonColors.WeatheredAsh),
+                    ) {
+                        Column(modifier = Modifier.padding(14.dp)) {
+                            Text(
+                                text = heroName(selectedHero) + " — " + heroRole(selectedHero),
+                                style = MaterialTheme.typography.titleMedium,
+                                color = DungeonColors.AgedBronze,
                             )
-                            StatBarMini(
-                                label = stringResource(R.string.stat_shield),
-                                fraction = spec.maxShield / 60f,
-                                color = DungeonColors.RuneCyan,
-                                modifier = Modifier.weight(1f),
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(
+                                text = heroDesc(selectedHero),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = DungeonColors.ParchmentInk.copy(alpha = 0.90f),
                             )
-                            StatBarMini(
-                                label = stringResource(R.string.stat_speed),
-                                fraction = spec.moveSpeed / 260f,
-                                color = DungeonColors.TorchAmber,
-                                modifier = Modifier.weight(1f),
-                            )
+                            Spacer(modifier = Modifier.height(10.dp))
+                            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                StatBarMini(stringResource(R.string.stat_hp), spec.maxHp / 140f, DungeonColors.CrimsonThreat, Modifier.weight(1f))
+                                StatBarMini(stringResource(R.string.stat_shield), spec.maxShield / 60f, DungeonColors.RuneCyan, Modifier.weight(1f))
+                                StatBarMini(stringResource(R.string.stat_speed), spec.moveSpeed / 260f, DungeonColors.TorchAmber, Modifier.weight(1f))
+                            }
+                        }
+                    }
+
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(IntrinsicSize.Max),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        Button(
+                            onClick = { onEnterVault(selectedHero) },
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(46.dp),
+                            shape = RoundedCornerShape(8.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = DungeonColors.RuneCyan,
+                                contentColor = DungeonColors.ObsidianVault,
+                            ),
+                        ) {
+                            Text(stringResource(R.string.action_enter_vault), style = MaterialTheme.typography.labelLarge, maxLines = 1)
+                        }
+                        OutlinedButton(
+                            onClick = onOpenCampaign,
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(46.dp),
+                            shape = RoundedCornerShape(8.dp),
+                            border = BorderStroke(1.5.dp, DungeonColors.AgedBronze),
+                            colors = ButtonDefaults.outlinedButtonColors(
+                                contentColor = DungeonColors.ParchmentInk,
+                                containerColor = DungeonColors.DampSlate.copy(alpha = 0.82f),
+                            ),
+                        ) {
+                            Text(stringResource(R.string.nav_campaign), style = MaterialTheme.typography.labelLarge, maxLines = 1)
                         }
                     }
                 }
 
-                Spacer(modifier = Modifier.height(20.dp))
-
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(IntrinsicSize.Max),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                Column(
+                    modifier = Modifier.weight(0.95f),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Button(
-                        onClick = { onEnterVault(selectedHero) },
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(48.dp),
-                        shape = RoundedCornerShape(8.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = DungeonColors.RuneCyan,
-                            contentColor = DungeonColors.ObsidianVault,
-                        ),
-                    ) {
-                        Text(
-                            text = stringResource(R.string.action_enter_vault),
-                            style = MaterialTheme.typography.labelLarge,
-                            maxLines = 1,
-                        )
-                    }
-                    OutlinedButton(
-                        onClick = { showHowToPlay = true },
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(48.dp),
-                        shape = RoundedCornerShape(8.dp),
-                        border = BorderStroke(1.5.dp, DungeonColors.AgedBronze),
-                        colors = ButtonDefaults.outlinedButtonColors(
-                            contentColor = DungeonColors.ParchmentInk,
-                            containerColor = DungeonColors.DampSlate.copy(alpha = 0.78f),
-                        ),
-                    ) {
-                        Text(
-                            text = stringResource(R.string.action_how_to_play),
-                            style = MaterialTheme.typography.labelLarge,
-                            maxLines = 1,
+                    Text(
+                        text = stringResource(R.string.hero_select_header),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = DungeonColors.MutedStone,
+                    )
+                    for (heroId in HeroId.entries) {
+                        HeroRosterCard(
+                            heroId = heroId,
+                            selected = heroId == selectedHero,
+                            onSelect = {
+                                selectedHero = heroId
+                                if (repository != null) {
+                                    scope.launch { repository.selectHero(heroId) }
+                                }
+                            },
                         )
                     }
                 }
             }
 
-            // Right: Interactive 3-hero roster selector
-            Column(
-                modifier = Modifier
-                    .weight(0.95f)
-                    .fillMaxHeight(),
-                verticalArrangement = Arrangement.Center,
+            // Bottom meta navigation strip
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Text(
-                    text = stringResource(R.string.hero_select_header),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = DungeonColors.MutedStone,
-                )
-                Spacer(modifier = Modifier.height(10.dp))
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    for (heroId in HeroId.entries) {
-                        HeroRosterCard(
-                            heroId = heroId,
-                            selected = heroId == selectedHero,
-                            onSelect = { selectedHero = heroId },
-                        )
-                    }
-                }
+                MetaNavButton(stringResource(R.string.nav_armory), Modifier.weight(1f), onOpenArmory)
+                MetaNavButton(stringResource(R.string.nav_daily), Modifier.weight(1f), onOpenDaily)
+                MetaNavButton(stringResource(R.string.nav_achievements), Modifier.weight(1f), onOpenAchievements)
+                MetaNavButton(stringResource(R.string.nav_settings), Modifier.weight(1f), onOpenSettings)
+                MetaNavButton(stringResource(R.string.action_how_to_play), Modifier.weight(1.1f)) { showHowToPlay = true }
             }
         }
 
         if (showHowToPlay) {
             HowToPlayOverlay(onDismiss = { showHowToPlay = false })
+        }
+    }
+}
+
+@Composable
+private fun MetaNavButton(label: String, modifier: Modifier, onClick: () -> Unit) {
+    Surface(
+        modifier = modifier.clickable(onClick = onClick),
+        color = DungeonColors.DampSlate.copy(alpha = 0.84f),
+        shape = RoundedCornerShape(8.dp),
+        border = BorderStroke(1.dp, DungeonColors.WeatheredAsh),
+    ) {
+        Box(modifier = Modifier.padding(vertical = 9.dp, horizontal = 6.dp), contentAlignment = Alignment.Center) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelLarge.copy(fontSize = 11.5.sp),
+                color = DungeonColors.ParchmentInk,
+                maxLines = 1,
+            )
         }
     }
 }
@@ -263,11 +325,11 @@ private fun HeroRosterCard(
         border = BorderStroke(if (selected) 2.dp else 1.dp, borderColor),
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            HeroPortraitBadge(heroId = heroId, modifier = Modifier.size(48.dp))
+            HeroPortraitBadge(heroId = heroId, modifier = Modifier.size(42.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = heroName(heroId),
@@ -276,8 +338,9 @@ private fun HeroRosterCard(
                 )
                 Text(
                     text = heroRole(heroId),
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodyMedium.copy(fontSize = 12.sp),
                     color = DungeonColors.MutedStone,
+                    maxLines = 1,
                 )
             }
         }
@@ -318,10 +381,7 @@ private fun HowToPlayOverlay(onDismiss: () -> Unit) {
                             contentColor = DungeonColors.ObsidianVault,
                         ),
                     ) {
-                        Text(
-                            text = stringResource(R.string.action_got_it),
-                            style = MaterialTheme.typography.labelLarge,
-                        )
+                        Text(stringResource(R.string.action_got_it), style = MaterialTheme.typography.labelLarge)
                     }
                 }
                 Spacer(modifier = Modifier.height(14.dp))
@@ -331,30 +391,10 @@ private fun HowToPlayOverlay(onDismiss: () -> Unit) {
                         .height(IntrinsicSize.Max),
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    GuideCard(
-                        title = stringResource(R.string.htp_controls_title),
-                        body = stringResource(R.string.htp_controls_body),
-                        accent = DungeonColors.RuneCyan,
-                        modifier = Modifier.weight(1f),
-                    )
-                    GuideCard(
-                        title = stringResource(R.string.htp_goal_title),
-                        body = stringResource(R.string.htp_goal_body),
-                        accent = DungeonColors.AgedBronze,
-                        modifier = Modifier.weight(1f),
-                    )
-                    GuideCard(
-                        title = stringResource(R.string.htp_heroes_title),
-                        body = stringResource(R.string.htp_heroes_body),
-                        accent = DungeonColors.TorchAmber,
-                        modifier = Modifier.weight(1f),
-                    )
-                    GuideCard(
-                        title = stringResource(R.string.htp_tips_title),
-                        body = stringResource(R.string.htp_tips_body),
-                        accent = DungeonColors.CrimsonThreat,
-                        modifier = Modifier.weight(1f),
-                    )
+                    GuideCard(stringResource(R.string.htp_controls_title), stringResource(R.string.htp_controls_body), DungeonColors.RuneCyan, Modifier.weight(1f))
+                    GuideCard(stringResource(R.string.htp_goal_title), stringResource(R.string.htp_goal_body), DungeonColors.AgedBronze, Modifier.weight(1f))
+                    GuideCard(stringResource(R.string.htp_heroes_title), stringResource(R.string.htp_heroes_body), DungeonColors.TorchAmber, Modifier.weight(1f))
+                    GuideCard(stringResource(R.string.htp_tips_title), stringResource(R.string.htp_tips_body), DungeonColors.CrimsonThreat, Modifier.weight(1f))
                 }
             }
         }
@@ -377,18 +417,9 @@ private fun GuideCard(
         border = BorderStroke(1.dp, accent.copy(alpha = 0.65f)),
     ) {
         Column(modifier = Modifier.padding(10.dp)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.labelLarge.copy(fontSize = 12.sp),
-                color = accent,
-                maxLines = 1,
-            )
+            Text(title, style = MaterialTheme.typography.labelLarge.copy(fontSize = 12.sp), color = accent, maxLines = 1)
             Spacer(modifier = Modifier.height(5.dp))
-            Text(
-                text = body,
-                style = MaterialTheme.typography.bodyMedium.copy(fontSize = 11.sp, lineHeight = 15.sp),
-                color = DungeonColors.ParchmentInk,
-            )
+            Text(body, style = MaterialTheme.typography.bodyMedium.copy(fontSize = 11.sp, lineHeight = 15.sp), color = DungeonColors.ParchmentInk)
         }
     }
 }
@@ -401,12 +432,7 @@ private fun StatBarMini(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier) {
-        Text(
-            text = label,
-            fontSize = 10.sp,
-            fontWeight = FontWeight.Bold,
-            color = DungeonColors.MutedStone,
-        )
+        Text(label, fontSize = 10.sp, fontWeight = FontWeight.Bold, color = DungeonColors.MutedStone)
         Spacer(modifier = Modifier.height(3.dp))
         Box(
             modifier = Modifier
@@ -449,39 +475,24 @@ private fun HeroPortraitBadge(heroId: HeroId, modifier: Modifier = Modifier) {
     Canvas(modifier = modifier) {
         val w = size.width
         val h = size.height
-        drawRoundRect(
-            color = DungeonColors.ObsidianVault,
-            cornerRadius = CornerRadius(10f, 10f),
-        )
+        drawRoundRect(color = DungeonColors.ObsidianVault, cornerRadius = CornerRadius(10f, 10f))
         val accent = when (heroId) {
             HeroId.Vanguard -> DungeonColors.AgedBronze
             HeroId.Shadow -> Color(0xFF48F0B4)
             HeroId.Arcane -> DungeonColors.RuneCyan
         }
-        drawRoundRect(
-            color = accent.copy(alpha = 0.65f),
-            cornerRadius = CornerRadius(10f, 10f),
-            style = Stroke(width = 2.5f),
-        )
+        drawRoundRect(color = accent.copy(alpha = 0.65f), cornerRadius = CornerRadius(10f, 10f), style = Stroke(width = 2.5f))
         when (heroId) {
             HeroId.Vanguard -> {
-                // Shield + sword emblem
-                drawRoundRect(
-                    color = DungeonColors.CarvedBasalt,
-                    topLeft = Offset(w * 0.22f, h * 0.22f),
-                    size = Size(w * 0.36f, h * 0.56f),
-                    cornerRadius = CornerRadius(6f, 6f),
-                )
+                drawRoundRect(DungeonColors.CarvedBasalt, Offset(w * 0.22f, h * 0.22f), Size(w * 0.36f, h * 0.56f), CornerRadius(6f, 6f))
                 drawLine(DungeonColors.ParchmentInk, Offset(w * 0.68f, h * 0.78f), Offset(w * 0.80f, h * 0.20f), strokeWidth = 5f, cap = StrokeCap.Round)
                 drawCircle(DungeonColors.RuneCyan, radius = w * 0.08f, center = Offset(w * 0.40f, h * 0.48f))
             }
             HeroId.Shadow -> {
-                // Twin crossed daggers
                 drawLine(accent, Offset(w * 0.24f, h * 0.76f), Offset(w * 0.76f, h * 0.24f), strokeWidth = 5f, cap = StrokeCap.Round)
                 drawLine(DungeonColors.ParchmentInk, Offset(w * 0.76f, h * 0.76f), Offset(w * 0.24f, h * 0.24f), strokeWidth = 5f, cap = StrokeCap.Round)
             }
             HeroId.Arcane -> {
-                // Glowing rune crystal
                 val crystal = Path().apply {
                     moveTo(w * 0.5f, h * 0.16f); lineTo(w * 0.76f, h * 0.5f); lineTo(w * 0.5f, h * 0.84f); lineTo(w * 0.24f, h * 0.5f); close()
                 }
@@ -498,7 +509,6 @@ private fun VaultCathedralBackdrop(modifier: Modifier = Modifier) {
     Canvas(modifier = modifier) {
         val w = size.width
         val h = size.height
-        // Deep subterranean radial gradient
         drawRect(
             brush = Brush.radialGradient(
                 colors = listOf(Color(0xFF1D2A38), Color(0xFF111822), Color(0xFF0A0E14)),
@@ -506,7 +516,6 @@ private fun VaultCathedralBackdrop(modifier: Modifier = Modifier) {
                 radius = w * 0.75f,
             ),
         )
-        // Perspective vaulted stone archways receding toward center
         val archColor = Color(0xFF243242)
         for (i in 1..4) {
             val insetX = w * (0.06f * i)
@@ -519,32 +528,18 @@ private fun VaultCathedralBackdrop(modifier: Modifier = Modifier) {
                 style = Stroke(width = 6f - i),
             )
         }
-        // Warm amber torch pools left and right
         drawCircle(
-            brush = Brush.radialGradient(
-                colors = listOf(Color(0x55F2A65A), Color.Transparent),
-                center = Offset(w * 0.12f, h * 0.28f),
-                radius = h * 0.42f,
-            ),
+            brush = Brush.radialGradient(listOf(Color(0x55F2A65A), Color.Transparent), Offset(w * 0.12f, h * 0.28f), h * 0.42f),
             radius = h * 0.42f,
             center = Offset(w * 0.12f, h * 0.28f),
         )
         drawCircle(
-            brush = Brush.radialGradient(
-                colors = listOf(Color(0x55F2A65A), Color.Transparent),
-                center = Offset(w * 0.88f, h * 0.28f),
-                radius = h * 0.42f,
-            ),
+            brush = Brush.radialGradient(listOf(Color(0x55F2A65A), Color.Transparent), Offset(w * 0.88f, h * 0.28f), h * 0.42f),
             radius = h * 0.42f,
             center = Offset(w * 0.88f, h * 0.28f),
         )
-        // Subtle cyan rune floor ring below center
         drawCircle(
-            brush = Brush.radialGradient(
-                colors = listOf(Color(0x4438E8D6), Color.Transparent),
-                center = Offset(w * 0.50f, h * 0.86f),
-                radius = w * 0.34f,
-            ),
+            brush = Brush.radialGradient(listOf(Color(0x4438E8D6), Color.Transparent), Offset(w * 0.50f, h * 0.86f), w * 0.34f),
             radius = w * 0.34f,
             center = Offset(w * 0.50f, h * 0.86f),
         )
