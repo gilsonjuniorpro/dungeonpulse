@@ -76,4 +76,21 @@
     <string name="biome_forge">Obsidian Forge</string>
     <string name="biome_ice">Ice Catacombs</string>
     <string name="biome_void">Void Vault</string>
+
+    <string name="armory_title">HERO ARMORY</string>
+    <string name="armory_upgrades_header">PERMANENT UPGRADES</string>
+    <string name="armory_skins_header">GOTHIC SKINS</string>
+    <string name="armory_credits_fmt">%1$d CR</string>
+    <string name="armory_stars_fmt">%1$d/%2$d ★</string>
+    <string name="armory_rank_fmt">Rank %1$d/%2$d</string>
+    <string name="armory_buy_fmt">BUY %1$d CR</string>
+    <string name="armory_maxed">MAXED</string>
+    <string name="armory_equipped">EQUIPPED</string>
+    <string name="armory_equip">EQUIP</string>
+    <string name="armory_need_stars_fmt">NEEDS %1$d ★</string>
+    <string name="upgrade_vitality">Vitality (+16 HP)</string>
+    <string name="upgrade_power">Power (+4 DMG)</string>
+    <string name="upgrade_swiftness">Swiftness (+11 SPD)</string>
+    <string name="upgrade_haste">Haste (-6% CD)</string>
+    <string name="upgrade_shield">Shield (+10 SHD)</string>
 </resources>
