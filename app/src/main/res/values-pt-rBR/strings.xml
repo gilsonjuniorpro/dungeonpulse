@@ -59,4 +59,21 @@
     <string name="result_victory_title">COFRE CONQUISTADO</string>
     <string name="result_defeat_title">DERROTADO NO COFRE</string>
     <string name="result_stats_fmt">%1$s\nSalas Limpas: %2$d/%3$d · Combo Máx.: x%4$d · Dano Sofrido: %5$d</string>
+
+    <string name="nav_campaign">CAMPANHA</string>
+    <string name="nav_quick_play">JOGO RÁPIDO</string>
+    <string name="nav_armory">ARSENAL</string>
+    <string name="nav_daily">DIÁRIO</string>
+    <string name="nav_achievements">TROFÉUS</string>
+    <string name="nav_settings">AJUSTES</string>
+    <string name="level_select_title">COFRES DA CAMPANHA</string>
+    <string name="level_vault_fmt">COFRE %1$d</string>
+    <string name="level_stage_fmt">FASE %1$d</string>
+    <string name="level_locked">BLOQUEADO</string>
+    <string name="level_best_score_fmt">Recorde: %1$d</string>
+    <string name="biome_crypt">Cripta Submersa</string>
+    <string name="biome_fungal">Gruta Fúngica</string>
+    <string name="biome_forge">Forja Obsidiana</string>
+    <string name="biome_ice">Catacumbas de Gelo</string>
+    <string name="biome_void">Cofre do Vazio</string>
 </resources>

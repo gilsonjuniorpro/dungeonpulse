@@ -59,4 +59,21 @@
     <string name="result_victory_title">CAVEAU CONQUIS</string>
     <string name="result_defeat_title">TOMBÉ DANS LE CAVEAU</string>
     <string name="result_stats_fmt">%1$s\nSalles nettoyées : %2$d/%3$d · Combo max : x%4$d · Dégâts subis : %5$d</string>
+
+    <string name="nav_campaign">CAMPAGNE</string>
+    <string name="nav_quick_play">PARTIE RAPIDE</string>
+    <string name="nav_armory">ARMURERIE</string>
+    <string name="nav_daily">QUOTIDIEN</string>
+    <string name="nav_achievements">TROPHEES</string>
+    <string name="nav_settings">OPTIONS</string>
+    <string name="level_select_title">CAVEAUX DE CAMPAGNE</string>
+    <string name="level_vault_fmt">CAVEAU %1$d</string>
+    <string name="level_stage_fmt">ÉTAPE %1$d</string>
+    <string name="level_locked">VERROUILLÉ</string>
+    <string name="level_best_score_fmt">Record : %1$d</string>
+    <string name="biome_crypt">Crypte Engloutie</string>
+    <string name="biome_fungal">Antre Fongique</string>
+    <string name="biome_forge">Forge d\'Obsidienne</string>
+    <string name="biome_ice">Catacombes de Glace</string>
+    <string name="biome_void">Caveau du Néant</string>
 </resources>
