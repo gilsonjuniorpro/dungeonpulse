@@ -62,6 +62,8 @@ import dungeonpulse.ca.gameplay.MeleeHitbox
 import dungeonpulse.ca.gameplay.ProjectileOwner
 import dungeonpulse.ca.gameplay.ProjectilePool
 import dungeonpulse.ca.gameplay.RestShrineEntity
+import dungeonpulse.ca.gameplay.SecretWallSpot
+import dungeonpulse.ca.gameplay.SecretWallTracker
 import dungeonpulse.ca.gameplay.RunnerAi
 import dungeonpulse.ca.gameplay.ScoreCalculator
 import dungeonpulse.ca.gameplay.ShadowCombat
@@ -280,6 +282,8 @@ class PlayableVaultSession(
 
     val chests: MutableList<ChestEntity> = ArrayList()
     val shrines: MutableList<RestShrineEntity> = ArrayList()
+    var secretWalls: SecretWallTracker = SecretWallTracker(emptyList())
+        private set
     var exitPortal: ExitPortalEntity? = null
         private set
 
@@ -345,6 +349,8 @@ class PlayableVaultSession(
 
     private fun populateStaticRoomProps() {
         var chestId = 1
+        val secretSpots = ArrayList<SecretWallSpot>()
+        var secretId = 1
         for (room in graph.rooms) {
             val center = floor.roomCenterCell(room.id)
             val cx = (center.column + 0.5f) * DungeonPlayfield.TILE_SIZE
@@ -366,7 +372,14 @@ class PlayableVaultSession(
                 }
                 else -> Unit
             }
+            if (room.kind != RoomKind.Start && room.kind != RoomKind.Boss && secretSpots.size < levelSpec.secretCount) {
+                val roomBounds = transitions.roomWorldBounds(room.id)
+                val sx = roomBounds.left + DungeonPlayfield.TILE_SIZE * 1.5f
+                val sy = roomBounds.top + DungeonPlayfield.TILE_SIZE * 0.9f
+                secretSpots += SecretWallSpot(id = secretId++, x = sx, y = sy, bonusCredits = 45 + config.levelId * 5)
+            }
         }
+        secretWalls = SecretWallTracker(secretSpots)
     }
 
     /** Produces a thread-safe snapshot for [DungeonHudOverlay]. */
@@ -506,6 +519,7 @@ class PlayableVaultSession(
             shrines = { shrines },
             lootPool = lootPool,
             exitPortal = { exitPortal },
+            secretWalls = { secretWalls },
             art = art,
         )
         stage += TelegraphIndicatorNode { collectTelegraphs() }
@@ -691,6 +705,7 @@ class PlayableVaultSession(
             }
             HeroId.Shadow -> {
                 val res = ShadowSpecial.cast(hero, collider)
+                probeSecretWallAt(hero.x, hero.y, 44f)
                 for (enemy in enemies.activeEnemies.toList()) {
                     if (enemy.isAlive && res.hitsCircle(enemy.x, enemy.y, enemy.spec.radius)) {
                         damageEnemy(enemy, res.damage, hero.aimX, hero.aimY, 220f)
@@ -733,6 +748,7 @@ class PlayableVaultSession(
     }
 
     private fun applyMeleeArc(hitbox: MeleeHitbox, damage: Int, knockbackForce: Float) {
+        probeSecretWallAt(hitbox.originX, hitbox.originY, hitbox.radius)
         for (enemy in enemies.activeEnemies.toList()) {
             if (!enemy.isAlive) continue
             if (hitbox.overlapsCircle(enemy.x, enemy.y, enemy.spec.radius)) {
@@ -741,11 +757,22 @@ class PlayableVaultSession(
         }
     }
 
+    private fun probeSecretWallAt(x: Float, y: Float, radius: Float) {
+        val spot = secretWalls.probeStrike(x, y, radius) ?: return
+        secretsFound = secretWalls.discoveredCount
+        audio.play(DungeonSfx.ChestOpen)
+        fxSystem.spawnChestBurst(spot.x, spot.y)
+        shake.trigger(ShakeProfile.LightHit)
+        lootPool.spawn(LootKind.Relic, spot.bonusCredits, spot.x, spot.y + 18f)
+        toasts.push(HudToast(HudToastKind.LootPickup, amount = spot.bonusCredits, durationSeconds = 2.2f))
+    }
+
     private fun resolveHeroProjectiles() {
         val shots = projectiles.activeProjectiles.toList()
         val liveEnemies = enemies.activeEnemies.toList()
         for (shot in shots) {
             if (!shot.active || shot.owner != ProjectileOwner.Hero) continue
+            probeSecretWallAt(shot.x, shot.y, shot.radius + 14f)
             for (enemy in liveEnemies) {
                 if (!enemy.isAlive || enemy.id in shot.hitEntityIds) continue
                 val dist = hypot((shot.x - enemy.x).toDouble(), (shot.y - enemy.y).toDouble()).toFloat()

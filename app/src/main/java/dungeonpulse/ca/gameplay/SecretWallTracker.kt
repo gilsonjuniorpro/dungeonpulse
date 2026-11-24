@@ -16,8 +16,11 @@ class SecretWallTracker(
 ) {
     private val discoveredIds = LinkedHashSet<Int>()
 
+    val allSpots: List<SecretWallSpot> get() = spots
     val discoveredCount: Int get() = discoveredIds.size
     val totalSecrets: Int get() = spots.size
+
+    fun isDiscovered(spotId: Int): Boolean = spotId in discoveredIds
 
     /** Checks whether a strike centered at ([hitX], [hitY]) with [radius] reveals a secret wall. */
     fun probeStrike(hitX: Float, hitY: Float, radius: Float): SecretWallSpot? {
