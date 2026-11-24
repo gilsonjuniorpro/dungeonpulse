@@ -116,24 +116,24 @@ Legend: `[x]` Done · `[~]` In Progress · `[ ]` Planned
 
 | PR | Status | Slice |
 |---:|:---:|---|
-| 086 | [ ] | Add `EnemyKind` enum (Bruiser, Cultist, Runner, Golem, Warden, Boss) and stat catalog |
-| 087 | [ ] | Add `EnemyEntity` poolable actor backed by Pulse `Pool<EnemyEntity>` |
-| 088 | [ ] | Add `EnemyPool` recycle tests verifying clean state reset across waves |
-| 089 | [ ] | Add `PathNavigator` wrapping Pulse `AStar` on room `BooleanGrid` with path throttling |
-| 090 | [ ] | Add `PathNavigator` unit tests for open paths, blocked corridors, and alternate detours |
-| 091 | [ ] | Add `LineOfSight` grid raycast check for ranged enemy aiming and aggro triggers |
-| 092 | [ ] | Add `EnemyAiState` (Idle, Patrol, Chase, AttackWindup, Recover, Leash) state machine |
-| 093 | [ ] | Add `AggroLeashRules` bounding enemy pursuit distance and returning to anchor with tests |
-| 094 | [ ] | Add **Crypt Bruiser** (melee) AI behavior: A* chase and short windup strike |
-| 095 | [ ] | Add **Cultist Acolyte** (ranged) AI behavior: kiting distance and aimed bolt volley |
-| 096 | [ ] | Add **Vault Runner** (fast rusher) AI behavior: burst lunge and recovery pause |
-| 097 | [ ] | Add **Iron Golem** (tank) AI behavior: high poise, heavy slam telegraph, shockwave |
-| 098 | [ ] | Add **Runed Warden** (elite) AI behavior: shielded aura, `PointLight` telegraph, triple burst |
-| 099 | [ ] | Add `EnemySeparationForce` preventing stacked enemy overlap during A* chase |
-| 100 | [ ] | Add `TelegraphIndicatorNode` rendering readable ground warning arcs before heavy attacks |
-| 101 | [ ] | Add enemy projectile pool and collision resolution against hero and solid walls |
-| 102 | [ ] | Add enemy hit-flash, knockback impulse via `ArcadeWorld`, and death burst trigger |
-| 103 | [ ] | Add `SpawnTable` pure catalog mapping biome, floor depth, and room kind to enemy waves |
+| 086 | [x] | Add `EnemyKind` enum (Bruiser, Cultist, Runner, Golem, Warden, Boss) and stat catalog |
+| 087 | [x] | Add `EnemyEntity` poolable actor backed by Pulse `Pool<EnemyEntity>` |
+| 088 | [x] | Add `EnemyPool` recycle tests verifying clean state reset across waves |
+| 089 | [x] | Add `PathNavigator` wrapping Pulse `AStar` on room `BooleanGrid` with path throttling |
+| 090 | [x] | Add `PathNavigator` unit tests for open paths, blocked corridors, and alternate detours |
+| 091 | [x] | Add `LineOfSight` grid raycast check for ranged enemy aiming and aggro triggers |
+| 092 | [x] | Add `EnemyAiState` (Idle, Patrol, Chase, AttackWindup, Recover, Leash) state machine |
+| 093 | [x] | Add `AggroLeashRules` bounding enemy pursuit distance and returning to anchor with tests |
+| 094 | [x] | Add **Crypt Bruiser** (melee) AI behavior: A* chase and short windup strike |
+| 095 | [x] | Add **Cultist Acolyte** (ranged) AI behavior: kiting distance and aimed bolt volley |
+| 096 | [x] | Add **Vault Runner** (fast rusher) AI behavior: burst lunge and recovery pause |
+| 097 | [x] | Add **Iron Golem** (tank) AI behavior: high poise, heavy slam telegraph, shockwave |
+| 098 | [x] | Add **Runed Warden** (elite) AI behavior: shielded aura, `PointLight` telegraph, triple burst |
+| 099 | [x] | Add `EnemySeparationForce` preventing stacked enemy overlap during A* chase |
+| 100 | [x] | Add `TelegraphIndicatorNode` rendering readable ground warning arcs before heavy attacks |
+| 101 | [x] | Add enemy projectile pool and collision resolution against hero and solid walls |
+| 102 | [x] | Add enemy hit-flash, knockback impulse via `ArcadeWorld`, and death burst trigger |
+| 103 | [x] | Add `SpawnTable` pure catalog mapping biome, floor depth, and room kind to enemy waves |
 | 104 | [ ] | Add `SpawnPointSelector` ensuring enemies never spawn on walls or within hero safe radius |
 | 105 | [ ] | Add `SpawnTable` unit tests covering difficulty scaling and wave budgets |
 | 106 | [ ] | Add `RoomEncounterController` locking doors on combat room entry and tracking alive count |
