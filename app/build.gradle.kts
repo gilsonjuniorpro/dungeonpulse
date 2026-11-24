@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.jetbrains.kotlin.android)
@@ -25,10 +27,31 @@ android {
         }
     }
 
+    signingConfigs {
+        val ksFile = rootProject.file("keystore.properties")
+        val props = Properties()
+        if (ksFile.exists()) {
+            ksFile.inputStream().use { props.load(it) }
+        }
+        val storePath = props.getProperty("storeFile") ?: System.getenv("DUNGEONPULSE_KEYSTORE_PATH")
+        val storePwd = props.getProperty("storePassword") ?: System.getenv("DUNGEONPULSE_STORE_PASSWORD")
+        val alias = props.getProperty("keyAlias") ?: System.getenv("DUNGEONPULSE_KEY_ALIAS")
+        val keyPwd = props.getProperty("keyPassword") ?: System.getenv("DUNGEONPULSE_KEY_PASSWORD")
+        if (!storePath.isNullOrBlank() && !storePwd.isNullOrBlank() && !alias.isNullOrBlank() && !keyPwd.isNullOrBlank()) {
+            create("release") {
+                storeFile = rootProject.file(storePath)
+                storePassword = storePwd
+                keyAlias = alias
+                keyPassword = keyPwd
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
+            signingConfigs.findByName("release")?.let { signingConfig = it }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
