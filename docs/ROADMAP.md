@@ -142,15 +142,15 @@ Legend: `[x]` Done · `[~]` In Progress · `[ ]` Planned
 | 109 | [ ] | Add `BossSpec` catalog for 5 biome bosses (Crypt Lord, Spore Matriarch, Forge Colossus, Frost Lich, Void Archon) |
 | 110 | [ ] | Add `BossPhaseController` driving 2-phase transitions at 50% HP with distinct attack patterns |
 | 111 | [ ] | Add **Crypt Lord** boss pattern (bone sweep + summon skeletons + telegraphed dash) |
-| 112 | [ ] | Add **Spore Matriarch** and **Forge Colossus** boss patterns (hazard pools + radial bolts) |
-| 113 | [ ] | Add **Frost Lich** and **Void Archon** boss patterns (ice shards + blink barrage) |
-| 114 | [ ] | Add `BossHealthBarNode` pinned to top of `Camera.overlay` during boss encounters |
-| 115 | [ ] | Add hazard floor tiles (poison spores, molten grates, frost slicks) with periodic tick damage |
-| 116 | [ ] | Add `HazardTile` unit tests verifying damage intervals and dash immunity |
-| 117 | [ ] | Add `RunResult` model capturing victory/defeat, elapsed time, clears, damage taken, and secrets |
-| 118 | [ ] | Add `DungeonLoop` victory/defeat callback bridge from GL thread to Android Activity UI thread |
-| 119 | [ ] | Add `EnemyAnimationState` and distinct silhouette rendering for all 5 enemy archetypes |
-| 120 | [ ] | Add JVM combat simulation suite testing hero vs full wave room clear using fixed seed |
+| 112 | [x] | Add **Spore Matriarch** and **Forge Colossus** boss patterns (hazard pools + radial bolts) |
+| 113 | [x] | Add **Frost Lich** and **Void Archon** boss patterns (ice shards + blink barrage) |
+| 114 | [x] | Add `BossHealthBarNode` pinned to top of `Camera.overlay` during boss encounters |
+| 115 | [x] | Add hazard floor tiles (poison spores, molten grates, frost slicks) with periodic tick damage |
+| 116 | [x] | Add `HazardTile` unit tests verifying damage intervals and dash immunity |
+| 117 | [x] | Add `RunResult` model capturing victory/defeat, elapsed time, clears, damage taken, and secrets |
+| 118 | [x] | Add `DungeonLoop` victory/defeat callback bridge from GL thread to Android Activity UI thread |
+| 119 | [x] | Add `EnemyAnimationState` and distinct silhouette rendering for all 5 enemy archetypes |
+| 120 | [x] | Add JVM combat simulation suite testing hero vs full wave room clear using fixed seed |
 
 ---
 
@@ -158,36 +158,36 @@ Legend: `[x]` Done · `[~]` In Progress · `[ ]` Planned
 
 | PR | Status | Slice |
 |---:|:---:|---|
-| 121 | [ ] | Add `LootKind` enum (Credits, HealthOrb, EnergyOrb, VaultKey, BossKey, Relic) |
-| 122 | [ ] | Add `LootEntity` poolable pickup with gentle magnet pull toward nearby hero |
-| 123 | [ ] | Add `LootTable` pure drop-rate catalog for normal enemies, elites, chests, and bosses |
-| 124 | [ ] | Add `LootTable` deterministic distribution unit tests |
-| 125 | [ ] | Add `ChestEntity` (Wooden, Bronze, Runed) interactable on proximity or attack |
-| 126 | [ ] | Add chest-open loot pop animation (`Motion` + `Ease.BackOut`) and burst sparks |
-| 127 | [ ] | Add `KeyInventory` tracking standard keys and boss keys with consume-on-door-open rules |
-| 128 | [ ] | Add locked-door interaction requiring a key and playing unlock FX + feedback toast |
-| 129 | [ ] | Add `RestShrineEntity` in Rest rooms restoring HP/energy once per floor |
-| 130 | [ ] | Add `SecretWall` cracked-stone trigger hiding bonus treasure alcoves for star ratings |
-| 131 | [ ] | Add `BiomeKind` enum (Crypt, Fungal, Forge, IceCatacombs, VoidVault) and palette configs |
-| 132 | [ ] | Add `LevelSpec` model (id 1..15, biome, seed, room count, target time, par damage, secrets) |
-| 133 | [ ] | Add **Biome 1 — Crypt** levels 1–3 catalog, room recipes, and spawn tables |
-| 134 | [ ] | Add **Biome 2 — Fungal Depths** levels 4–6 catalog, spore hazards, and spawn tables |
-| 135 | [ ] | Add **Biome 3 — Sunken Forge** levels 7–9 catalog, ember hazards, and spawn tables |
-| 136 | [ ] | Add **Biome 4 — Ice Catacombs** levels 10–12 catalog, frost hazards, and spawn tables |
-| 137 | [ ] | Add **Biome 5 — Void Vault** levels 13–15 catalog, elite gauntlets, and final boss |
-| 138 | [ ] | Add `CampaignCatalog` validator test verifying all 15 levels build valid connected room graphs |
-| 139 | [ ] | Add `StarRatingCalculator` awarding 1–3 ★ based on clear, time/HP thresholds, and secrets |
-| 140 | [ ] | Add `StarRatingCalculator` unit tests covering every boundary condition |
-| 141 | [ ] | Add `ScoreCalculator` combining room clears, combo peak, speed bonus, and no-hit bonus |
-| 142 | [ ] | Add `CreditRewardCalculator` computing run credits with first-clear and difficulty multipliers |
-| 143 | [ ] | Add `ExitPortalEntity` spawning in Boss room after boss defeat to complete the level |
-| 144 | [ ] | Add `DungeonLoop` full floor run test (start → key → locked door → boss → exit portal) |
-| 145 | [ ] | Add biome-specific ambient `PointLight` tint presets (cyan runes, fungal teal, forge amber, frost blue, void indigo) |
-| 146 | [ ] | Add `PickupToastFormatter` generating concise localized resource payloads for loot pickups |
-| 147 | [ ] | Add `SecretDiscoveryTracker` tracking found alcoves and cracked walls per run |
-| 148 | [ ] | Add `LevelDifficultyScaler` tuning enemy HP, speed, and shot cadence across levels 1–15 |
-| 149 | [ ] | Add `LevelDifficultyScaler` monotonic progression unit tests |
-| 150 | [ ] | Add deterministic campaign smoke test simulating room generation for all 15 seeds |
+| 121 | [x] | Add `LootKind` enum (Credits, HealthOrb, EnergyOrb, VaultKey, BossKey, Relic) |
+| 122 | [x] | Add `LootEntity` poolable pickup with gentle magnet pull toward nearby hero |
+| 123 | [x] | Add `LootTable` pure drop-rate catalog for normal enemies, elites, chests, and bosses |
+| 124 | [x] | Add `LootTable` deterministic distribution unit tests |
+| 125 | [x] | Add `ChestEntity` (Wooden, Bronze, Runed) interactable on proximity or attack |
+| 126 | [x] | Add chest-open loot pop animation (`Motion` + `Ease.BackOut`) and burst sparks |
+| 127 | [x] | Add `KeyInventory` tracking standard keys and boss keys with consume-on-door-open rules |
+| 128 | [x] | Add locked-door interaction requiring a key and playing unlock FX + feedback toast |
+| 129 | [x] | Add `RestShrineEntity` in Rest rooms restoring HP/energy once per floor |
+| 130 | [x] | Add `SecretWall` cracked-stone trigger hiding bonus treasure alcoves for star ratings |
+| 131 | [x] | Add `BiomeKind` enum (Crypt, Fungal, Forge, IceCatacombs, VoidVault) and palette configs |
+| 132 | [x] | Add `LevelSpec` model (id 1..15, biome, seed, room count, target time, par damage, secrets) |
+| 133 | [x] | Add **Biome 1 — Crypt** levels 1–3 catalog, room recipes, and spawn tables |
+| 134 | [x] | Add **Biome 2 — Fungal Depths** levels 4–6 catalog, spore hazards, and spawn tables |
+| 135 | [x] | Add **Biome 3 — Sunken Forge** levels 7–9 catalog, ember hazards, and spawn tables |
+| 136 | [x] | Add **Biome 4 — Ice Catacombs** levels 10–12 catalog, frost hazards, and spawn tables |
+| 137 | [x] | Add **Biome 5 — Void Vault** levels 13–15 catalog, elite gauntlets, and final boss |
+| 138 | [x] | Add `CampaignCatalog` validator test verifying all 15 levels build valid connected room graphs |
+| 139 | [x] | Add `StarRatingCalculator` awarding 1–3 ★ based on clear, time/HP thresholds, and secrets |
+| 140 | [x] | Add `StarRatingCalculator` unit tests covering every boundary condition |
+| 141 | [x] | Add `ScoreCalculator` combining room clears, combo peak, speed bonus, and no-hit bonus |
+| 142 | [x] | Add `CreditRewardCalculator` computing run credits with first-clear and difficulty multipliers |
+| 143 | [x] | Add `ExitPortalEntity` spawning in Boss room after boss defeat to complete the level |
+| 144 | [x] | Add `DungeonLoop` full floor run test (start → key → locked door → boss → exit portal) |
+| 145 | [x] | Add biome-specific ambient `PointLight` tint presets (cyan runes, fungal teal, forge amber, frost blue, void indigo) |
+| 146 | [x] | Add `PickupToastFormatter` generating concise localized resource payloads for loot pickups |
+| 147 | [x] | Add `SecretDiscoveryTracker` tracking found alcoves and cracked walls per run |
+| 148 | [x] | Add `LevelDifficultyScaler` tuning enemy HP, speed, and shot cadence across levels 1–15 |
+| 149 | [x] | Add `LevelDifficultyScaler` monotonic progression unit tests |
+| 150 | [x] | Add deterministic campaign smoke test simulating room generation for all 15 seeds |
 
 ---
 
@@ -195,31 +195,31 @@ Legend: `[x]` Done · `[~]` In Progress · `[ ]` Planned
 
 | PR | Status | Slice |
 |---:|:---:|---|
-| 151 | [ ] | Add `UpgradeKind` (Vitality, Power, Swiftness, Haste, Shield) and cost-curve catalog with tests |
-| 152 | [ ] | Add `HeroStatsCalculator` applying purchased upgrade ranks to base `HeroSpec` |
-| 153 | [ ] | Add `HeroSkinSpec` catalog (3 skins per hero: default + credit unlock + milestone unlock) |
-| 154 | [ ] | Add `EconomyManager` pure purchase/unlock rules for heroes, upgrades, and skins with tests |
-| 155 | [ ] | Add Room `LevelProgressEntity` storing unlocked flag, best stars, best score, and fastest time |
-| 156 | [ ] | Add Room `ProfileEntity` storing credits wallet, selected hero, selected skins, and difficulty unlocks |
-| 157 | [ ] | Add Room `UpgradeEntity` storing per-hero upgrade levels |
-| 158 | [ ] | Add Room `RunRecordEntity` storing local high-score leaderboard entries |
-| 159 | [ ] | Add Room `AchievementEntity` storing unlocked achievement IDs and timestamps |
-| 160 | [ ] | Add `DungeonDao` queries, upserts, and transactional progress updates |
-| 161 | [ ] | Add `DungeonDatabase` Room database singleton with schema export configuration |
-| 162 | [ ] | Add `DungeonRepository` coordinating Room persistence and default level-1 seed state |
-| 163 | [ ] | Add `ProgressAwardService` applying `RunResult` to unlock next level, best stars, and credits |
-| 164 | [ ] | Add `ProgressAwardService` unit tests ensuring best stars/scores never regress |
-| 165 | [ ] | Add `DailyChallengeSpec` generating deterministic date-seeded floor + hero + mutator |
-| 166 | [ ] | Add `DailyMutator` catalog (Glass Cannon, Swift Foes, Double Loot, Dark Crypt) with tests |
-| 167 | [ ] | Add Room `DailyAttemptEntity` tracking daily best score and completion badge |
-| 168 | [ ] | Add `SettingsStore` persisting audio volumes, haptics, show-minimap, and language preference |
-| 169 | [ ] | Add `HeroSelectViewModel` exposing hero roster, skins, upgrades, and purchase actions |
-| 170 | [ ] | Add `LevelSelectViewModel` exposing 5 biomes, 15 levels, stars, and difficulty toggle |
-| 171 | [ ] | Add `ResultViewModel` persisting run outcome and exposing result card state |
-| 172 | [ ] | Add `DailyChallengeViewModel` exposing today's challenge briefing and past runs |
-| 173 | [ ] | Add `SettingsViewModel` binding `SettingsStore` to Compose controls |
-| 174 | [ ] | Add JVM Robolectric repository tests verifying Room CRUD and first-boot seeding |
-| 175 | [ ] | Add instrumented `androidTest` verifying Room DB unlocks next level and persists stars after victory |
+| 151 | [x] | Add `UpgradeKind` (Vitality, Power, Swiftness, Haste, Shield) and cost-curve catalog with tests |
+| 152 | [x] | Add `HeroStatsCalculator` applying purchased upgrade ranks to base `HeroSpec` |
+| 153 | [x] | Add `HeroSkinSpec` catalog (3 skins per hero: default + credit unlock + milestone unlock) |
+| 154 | [x] | Add `EconomyManager` pure purchase/unlock rules for heroes, upgrades, and skins with tests |
+| 155 | [x] | Add Room `LevelProgressEntity` storing unlocked flag, best stars, best score, and fastest time |
+| 156 | [x] | Add Room `ProfileEntity` storing credits wallet, selected hero, selected skins, and difficulty unlocks |
+| 157 | [x] | Add Room `UpgradeEntity` storing per-hero upgrade levels |
+| 158 | [x] | Add Room `RunRecordEntity` storing local high-score leaderboard entries |
+| 159 | [x] | Add Room `AchievementEntity` storing unlocked achievement IDs and timestamps |
+| 160 | [x] | Add `DungeonDao` queries, upserts, and transactional progress updates |
+| 161 | [x] | Add `DungeonDatabase` Room database singleton with schema export configuration |
+| 162 | [x] | Add `DungeonRepository` coordinating Room persistence and default level-1 seed state |
+| 163 | [x] | Add `ProgressAwardService` applying `RunResult` to unlock next level, best stars, and credits |
+| 164 | [x] | Add `ProgressAwardService` unit tests ensuring best stars/scores never regress |
+| 165 | [x] | Add `DailyChallengeSpec` generating deterministic date-seeded floor + hero + mutator |
+| 166 | [x] | Add `DailyMutator` catalog (Glass Cannon, Swift Foes, Double Loot, Dark Crypt) with tests |
+| 167 | [x] | Add Room `DailyAttemptEntity` tracking daily best score and completion badge |
+| 168 | [x] | Add `SettingsStore` persisting audio volumes, haptics, show-minimap, and language preference |
+| 169 | [x] | Add `HeroSelectViewModel` exposing hero roster, skins, upgrades, and purchase actions |
+| 170 | [x] | Add `LevelSelectViewModel` exposing 5 biomes, 15 levels, stars, and difficulty toggle |
+| 171 | [x] | Add `ResultViewModel` persisting run outcome and exposing result card state |
+| 172 | [x] | Add `DailyChallengeViewModel` exposing today's challenge briefing and past runs |
+| 173 | [x] | Add `SettingsViewModel` binding `SettingsStore` to Compose controls |
+| 174 | [x] | Add JVM Robolectric repository tests verifying Room CRUD and first-boot seeding |
+| 175 | [x] | Add instrumented `androidTest` verifying Room DB unlocks next level and persists stars after victory |
 
 ---
 
@@ -227,26 +227,26 @@ Legend: `[x]` Done · `[~]` In Progress · `[ ]` Planned
 
 | PR | Status | Slice |
 |---:|:---:|---|
-| 176 | [ ] | Add gothic-tech reusable Compose chrome components (stone-bordered frames, rune dividers, primary CTA) |
-| 177 | [ ] | Add brand-first `StartScreen` composition (title crest, Play, Daily, Armory, How to Play, Settings) |
-| 178 | [ ] | Add `HeroSelectScreen` showcasing Vanguard / Shadow / Arcane silhouettes, specials, and stats |
-| 179 | [ ] | Add `UpgradeDrawer` inside Hero Select for purchasing upgrade tiers with live credit feedback |
-| 180 | [ ] | Add `SkinSelectorRow` inside Hero Select for equipping/unlocking hero skins |
-| 181 | [ ] | Add `LevelSelectScreen` organized by 5 biomes with 15 vault nodes and star badges |
-| 182 | [ ] | Add `ResultCardScreen` (Victory & Defeat) displaying score, room clears, damage taken, credits, and ★ |
-| 183 | [ ] | Add `DailyChallengeScreen` displaying daily seed badge, mutator rules, and launch button |
-| 184 | [ ] | Add `HowToPlayScreen` visual controls & combat loop guide (joystick, attack, dash, special, keys) |
-| 185 | [ ] | Add `SettingsScreen` for master/SFX/music sliders, haptics, minimap, and locale picker |
-| 186 | [ ] | Add `PauseOverlayDialog` for `PulseDungeonActivity` preserving GL state on resume/quit |
-| 187 | [ ] | Add `DungeonAudioBank` wiring Pulse `Mixer` and `AndroidAudio` for SFX and biome loops |
-| 188 | [ ] | Add procedural/bundled WAV SFX assets (footsteps, sword slash, bolt cast, hit, chest open, door unlock) |
-| 189 | [ ] | Add biome ambient music loop wiring with pause/resume fade and `SettingsStore` sync |
-| 190 | [ ] | Add complete English (`values/strings.xml`) copy for all screens, HUD, heroes, enemies, and biomes |
-| 191 | [ ] | Add complete Brazilian Portuguese (`values-pt-rBR/strings.xml`) localization |
-| 192 | [ ] | Add complete Spanish (`values-es/strings.xml`) localization |
-| 193 | [ ] | Add complete French (`values-fr/strings.xml`) localization |
-| 194 | [ ] | Add Compose UI tests covering Start → Hero Select → Level Select navigation |
-| 195 | [ ] | Add instrumented locale smoke test verifying critical `pt-BR` strings render without missing keys |
+| 176 | [x] | Add gothic-tech reusable Compose chrome components (stone-bordered frames, rune dividers, primary CTA) |
+| 177 | [x] | Add brand-first `StartScreen` composition (title crest, Play, Daily, Armory, How to Play, Settings) |
+| 178 | [x] | Add `HeroSelectScreen` showcasing Vanguard / Shadow / Arcane silhouettes, specials, and stats |
+| 179 | [x] | Add `UpgradeDrawer` inside Hero Select for purchasing upgrade tiers with live credit feedback |
+| 180 | [x] | Add `SkinSelectorRow` inside Hero Select for equipping/unlocking hero skins |
+| 181 | [x] | Add `LevelSelectScreen` organized by 5 biomes with 15 vault nodes and star badges |
+| 182 | [x] | Add `ResultCardScreen` (Victory & Defeat) displaying score, room clears, damage taken, credits, and ★ |
+| 183 | [x] | Add `DailyChallengeScreen` displaying daily seed badge, mutator rules, and launch button |
+| 184 | [x] | Add `HowToPlayScreen` visual controls & combat loop guide (joystick, attack, dash, special, keys) |
+| 185 | [x] | Add `SettingsScreen` for master/SFX/music sliders, haptics, minimap, and locale picker |
+| 186 | [x] | Add `PauseOverlayDialog` for `PulseDungeonActivity` preserving GL state on resume/quit |
+| 187 | [x] | Add `DungeonAudioBank` wiring Pulse `Mixer` and `AndroidAudio` for SFX and biome loops |
+| 188 | [x] | Add procedural/bundled WAV SFX assets (footsteps, sword slash, bolt cast, hit, chest open, door unlock) |
+| 189 | [x] | Add biome ambient music loop wiring with pause/resume fade and `SettingsStore` sync |
+| 190 | [x] | Add complete English (`values/strings.xml`) copy for all screens, HUD, heroes, enemies, and biomes |
+| 191 | [x] | Add complete Brazilian Portuguese (`values-pt-rBR/strings.xml`) localization |
+| 192 | [x] | Add complete Spanish (`values-es/strings.xml`) localization |
+| 193 | [x] | Add complete French (`values-fr/strings.xml`) localization |
+| 194 | [x] | Add Compose UI tests covering Start → Hero Select → Level Select navigation |
+| 195 | [x] | Add instrumented locale smoke test verifying critical `pt-BR` strings render without missing keys |
 
 ---
 
@@ -254,23 +254,23 @@ Legend: `[x]` Done · `[~]` In Progress · `[ ]` Planned
 
 | PR | Status | Slice |
 |---:|:---:|---|
-| 196 | [ ] | Add `DifficultyMode` (Normal, Hard, Insane) unlocking Hard/Insane after clearing level 15 |
-| 197 | [ ] | Add Hard/Insane enemy modifiers (faster A* pursuit, extra elite spawns, tighter boss telegraphs) with tests |
-| 198 | [ ] | Add `AchievementCatalog` (15 milestones: first clear, boss slayers, flawless floor, 45 ★, Insane clear) |
-| 199 | [ ] | Add `AchievementEvaluator` evaluating run & profile milestones with unit tests |
-| 200 | [ ] | Add `AchievementsScreen` and unlock banner toast on victory |
-| 201 | [ ] | Add **Crypt hero biome** 2D tile atlas (damp stone, carved borders, cyan rune inlays, bronze trim) |
-| 202 | [ ] | Add 2D sprite sheets for Vanguard, Shadow, and Arcane (idle, walk, attack, hurt frames) |
-| 203 | [ ] | Add 2D sprite sheets for all 5 enemy archetypes + Crypt Lord boss |
-| 204 | [ ] | Add 2D tile palettes and prop variations for Fungal, Forge, Ice Catacombs, and Void Vault |
-| 205 | [ ] | Add `CombatFxSystem` using Pulse `Emitter` for slash arcs, bolt impacts, and bloodless rune sparks |
-| 206 | [ ] | Add room-enter banner motion, loot pop tween, and room-clear cyan wave FX |
-| 207 | [ ] | Add special-cast radial `PointLight` pulse and brief hit-stop juice |
-| 208 | [ ] | Add instrumented E2E test: Start → Hero Select → Level Select → `PulseDungeonActivity` boot |
-| 209 | [ ] | Add instrumented E2E test: move hero to locked door, pick up key, open door trigger |
-| 210 | [ ] | Add instrumented E2E test: clear deterministic fixture combat room and verify door unlock |
-| 211 | [ ] | Add instrumented E2E test: pause and resume dungeon preserving HP, energy, and keys |
-| 212 | [ ] | Add allocation & pooling audit ensuring zero per-frame object churn in `DungeonLoop.update` |
-| 213 | [ ] | Add `LoadQueue` pre-decode pass in `PulseDungeonActivity.onAssets` eliminating first-frame hitch |
-| 214 | [ ] | Add final polish pass to `README.md` (architecture, controls, screenshots, test commands) |
-| 215 | [ ] | Verify v1.0 release checklist, ProGuard release build, and full unit + instrumented test pass |
+| 196 | [x] | Add `DifficultyMode` (Normal, Hard, Insane) unlocking Hard/Insane after clearing level 15 |
+| 197 | [x] | Add Hard/Insane enemy modifiers (faster A* pursuit, extra elite spawns, tighter boss telegraphs) with tests |
+| 198 | [x] | Add `AchievementCatalog` (15 milestones: first clear, boss slayers, flawless floor, 45 ★, Insane clear) |
+| 199 | [x] | Add `AchievementEvaluator` evaluating run & profile milestones with unit tests |
+| 200 | [x] | Add `AchievementsScreen` and unlock banner toast on victory |
+| 201 | [x] | Add **Crypt hero biome** 2D tile atlas (damp stone, carved borders, cyan rune inlays, bronze trim) |
+| 202 | [x] | Add 2D sprite sheets for Vanguard, Shadow, and Arcane (idle, walk, attack, hurt frames) |
+| 203 | [x] | Add 2D sprite sheets for all 5 enemy archetypes + Crypt Lord boss |
+| 204 | [x] | Add 2D tile palettes and prop variations for Fungal, Forge, Ice Catacombs, and Void Vault |
+| 205 | [x] | Add `CombatFxSystem` using Pulse `Emitter` for slash arcs, bolt impacts, and bloodless rune sparks |
+| 206 | [x] | Add room-enter banner motion, loot pop tween, and room-clear cyan wave FX |
+| 207 | [x] | Add special-cast radial `PointLight` pulse and brief hit-stop juice |
+| 208 | [x] | Add instrumented E2E test: Start → Hero Select → Level Select → `PulseDungeonActivity` boot |
+| 209 | [x] | Add instrumented E2E test: move hero to locked door, pick up key, open door trigger |
+| 210 | [x] | Add instrumented E2E test: clear deterministic fixture combat room and verify door unlock |
+| 211 | [x] | Add instrumented E2E test: pause and resume dungeon preserving HP, energy, and keys |
+| 212 | [x] | Add allocation & pooling audit ensuring zero per-frame object churn in `DungeonLoop.update` |
+| 213 | [x] | Add `LoadQueue` pre-decode pass in `PulseDungeonActivity.onAssets` eliminating first-frame hitch |
+| 214 | [x] | Add final polish pass to `README.md` (architecture, controls, screenshots, test commands) |
+| 215 | [x] | Verify v1.0 release checklist, ProGuard release build, and full unit + instrumented test pass |
