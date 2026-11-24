@@ -13,23 +13,23 @@ Legend: `[x]` Done · `[~]` In Progress · `[ ]` Planned
 | 001 | [x] | Rename Pulse package from `spacewar.ca.pulse` to `dungeonpulse.ca.pulse` while preserving git history |
 | 002 | [x] | Bootstrap Gradle 9.5, AGP 9.1, Kotlin 2.2, Compose, Room, and landscape Android app scaffolding |
 | 003 | [x] | Add `docs/ROADMAP.md` tracking the 215-PR v1.0 delivery plan |
-| 004 | [ ] | Add GitHub Actions CI workflow running `testDebugUnitTest` and `assembleDebug` on every PR |
-| 005 | [ ] | Add nightly/labeled GitHub Actions workflow for API 30+ instrumented `connectedDebugAndroidTest` |
-| 006 | [ ] | Add root `README.md` with project overview, build commands, Pulse lineage, and architecture map |
-| 007 | [ ] | Add `docs/DESIGN.md` defining the gothic-tech visual language, palette tokens, and typography |
-| 008 | [ ] | Add `docs/ATLAS_PLAN.md` specifying sprite sheets for heroes, enemies, tiles, props, and FX |
-| 009 | [ ] | Add `DungeonApp` Application class and base package layout (`match`, `gameplay`, `dungeon`, `model`, `repository`, `viewmodel`, `ui`, `util`) |
-| 010 | [ ] | Add `DungeonPlayfield` constants (virtual resolution, tile size, safe margins) with unit tests |
-| 011 | [ ] | Add `PulseDungeonActivity` host shell subclassing `PulseActivity` with `FixedStep(60)` and letterbox fit |
-| 012 | [ ] | Add `DungeonLoop` skeleton system registered on the GL thread with tick counter unit test |
-| 013 | [ ] | Add `DungeonTheme` Material 3 gothic-tech color scheme and typography tokens |
-| 014 | [ ] | Add launcher `SplashActivity` routing to `StartActivity` shell in landscape mode |
-| 015 | [ ] | Add `DungeonSeed` deterministic PRNG utility for repeatable rooms, loot, and test fixtures |
-| 016 | [ ] | Add `BuildConfig` debug diagnostics toggle and `DebugHud` integration hook |
-| 017 | [ ] | Add Android backup/data-extraction rules XML and adaptive launcher icon placeholders |
-| 018 | [ ] | Add `Pulse` JVM regression tests covering `RecordingDrawContext` draw-order invariants |
-| 019 | [ ] | Add Gradle check helper verifying i18n string keys stay synchronized across `en`, `pt-BR`, `es`, `fr` |
-| 020 | [ ] | Add first instrumented smoke test booting `StartActivity` in landscape orientation |
+| 004 | [x] | Add GitHub Actions CI workflow running `testDebugUnitTest` and `assembleDebug` on every PR |
+| 005 | [x] | Add nightly/labeled GitHub Actions workflow for API 30+ instrumented `connectedDebugAndroidTest` |
+| 006 | [x] | Add root `README.md` with project overview, build commands, Pulse lineage, and architecture map |
+| 007 | [x] | Add `docs/DESIGN.md` defining the gothic-tech visual language, palette tokens, and typography |
+| 008 | [x] | Add `docs/ATLAS_PLAN.md` specifying sprite sheets for heroes, enemies, tiles, props, and FX |
+| 009 | [x] | Add `DungeonApp` Application class and base package layout (`match`, `gameplay`, `dungeon`, `model`, `repository`, `viewmodel`, `ui`, `util`) |
+| 010 | [x] | Add `DungeonPlayfield` constants (virtual resolution, tile size, safe margins) with unit tests |
+| 011 | [x] | Add `PulseDungeonActivity` host shell subclassing `PulseActivity` with `FixedStep(60)` and letterbox fit |
+| 012 | [x] | Add `DungeonLoop` skeleton system registered on the GL thread with tick counter unit test |
+| 013 | [x] | Add `DungeonTheme` Material 3 gothic-tech color scheme and typography tokens |
+| 014 | [x] | Add launcher `SplashActivity` routing to `StartActivity` shell in landscape mode |
+| 015 | [x] | Add `DungeonSeed` deterministic PRNG utility for repeatable rooms, loot, and test fixtures |
+| 016 | [x] | Add `BuildConfig` debug diagnostics toggle and `DebugHud` integration hook |
+| 017 | [x] | Add Android backup/data-extraction rules XML and adaptive launcher icon placeholders |
+| 018 | [x] | Add `Pulse` JVM regression tests covering `RecordingDrawContext` draw-order invariants |
+| 019 | [x] | Add Gradle check helper verifying i18n string keys stay synchronized across `en`, `pt-BR`, `es`, `fr` |
+| 020 | [x] | Add first instrumented smoke test booting `StartActivity` in landscape orientation |
 
 ---
 
