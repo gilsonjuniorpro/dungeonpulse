@@ -215,6 +215,7 @@ class PlayableVaultSession(
     heroSpecOverride: HeroSpec? = null,
     var audio: AudioSink = SilentAudioSink(),
     val showMinimap: Boolean = true,
+    val skinTint: RgbaColor = RgbaColor.white(),
 ) : DungeonChromeListener {
     val levelSpec: LevelSpec = CampaignCatalog.level(config.levelId)
     val difficulty: DifficultyMode = DifficultyMode.fromWireId(config.difficultyId)
@@ -510,7 +511,7 @@ class PlayableVaultSession(
         stage += TelegraphIndicatorNode { collectTelegraphs() }
         stage += VaultEntitiesNode(enemies, projectiles, { swingFlashes }, art = art)
         stage += fxSystem
-        hero.node += HeroSpriteNode(hero, heroAnim, art = art)
+        hero.node += HeroSpriteNode(hero, heroAnim, art = art, skinTint = skinTint)
         stage += hero.node
         stage += TorchLightRig(
             blueprint = floor.blueprint,

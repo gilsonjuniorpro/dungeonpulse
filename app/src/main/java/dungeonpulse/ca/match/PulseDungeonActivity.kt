@@ -9,7 +9,9 @@ import android.widget.FrameLayout
 import dungeonpulse.ca.audio.BiomeAmbientTrack
 import dungeonpulse.ca.audio.DungeonAudioBank
 import dungeonpulse.ca.gameplay.CampaignCatalog
+import dungeonpulse.ca.gameplay.HeroSkinCatalog
 import dungeonpulse.ca.gameplay.HeroStatsCalculator
+import dungeonpulse.ca.pulse.math.RgbaColor
 import dungeonpulse.ca.model.HeroId
 import dungeonpulse.ca.pulse.Pulse
 import dungeonpulse.ca.pulse.android.PulseActivity
@@ -94,16 +96,26 @@ class PulseDungeonActivity : PulseActivity() {
 
         val settings = SettingsStore(this).read()
         val heroId = HeroId.fromWireId(launchConfig.heroId)
-        val upgradedSpec = runCatching {
+        val (upgradedSpec, equippedTint) = runCatching {
             val repo = DungeonRepository(DungeonDatabase.getInstance(this).dungeonDao())
-            val ranks = runBlocking(Dispatchers.IO) { repo.getUpgradeRanks(heroId) }
-            HeroStatsCalculator.effectiveSpec(heroId, ranks)
-        }.getOrNull()
+            runBlocking(Dispatchers.IO) {
+                val profile = repo.getProfile()
+                val ranks = repo.getUpgradeRanks(heroId)
+                val skinId = when (heroId) {
+                    HeroId.Vanguard -> profile.vanguardSkinId
+                    HeroId.Shadow -> profile.shadowSkinId
+                    HeroId.Arcane -> profile.arcaneSkinId
+                }
+                val tint = HeroSkinCatalog.byId(skinId)?.tint ?: RgbaColor.white()
+                HeroStatsCalculator.effectiveSpec(heroId, ranks) to tint
+            }
+        }.getOrElse { null to RgbaColor.white() }
 
         session = PlayableVaultSession(
             config = launchConfig,
             heroSpecOverride = upgradedSpec,
             showMinimap = settings.showMinimap,
+            skinTint = equippedTint,
         )
         overlay = Overlay()
         session.cameraRig.camera.overlay = overlay
