@@ -38,6 +38,36 @@
             android:theme="@style/Theme.DungeonPulse" />
 
         <activity
+            android:name=".ui.activities.LevelSelectActivity"
+            android:exported="false"
+            android:screenOrientation="landscape"
+            android:theme="@style/Theme.DungeonPulse" />
+
+        <activity
+            android:name=".ui.activities.ArmoryActivity"
+            android:exported="false"
+            android:screenOrientation="landscape"
+            android:theme="@style/Theme.DungeonPulse" />
+
+        <activity
+            android:name=".ui.activities.DailyChallengeActivity"
+            android:exported="false"
+            android:screenOrientation="landscape"
+            android:theme="@style/Theme.DungeonPulse" />
+
+        <activity
+            android:name=".ui.activities.AchievementsActivity"
+            android:exported="false"
+            android:screenOrientation="landscape"
+            android:theme="@style/Theme.DungeonPulse" />
+
+        <activity
+            android:name=".ui.activities.SettingsActivity"
+            android:exported="false"
+            android:screenOrientation="landscape"
+            android:theme="@style/Theme.DungeonPulse" />
+
+        <activity
             android:name=".match.PulseDungeonActivity"
             android:exported="false"
             android:screenOrientation="landscape"
