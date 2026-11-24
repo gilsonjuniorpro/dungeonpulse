@@ -36,6 +36,7 @@ data class DungeonLaunchConfig(
  */
 class PulseDungeonActivity : PulseActivity() {
     private lateinit var overlay: Overlay
+    private lateinit var loop: DungeonLoop
     private var launchConfig: DungeonLaunchConfig = DungeonLaunchConfig()
 
     override fun onBoot(): Pulse {
@@ -62,6 +63,8 @@ class PulseDungeonActivity : PulseActivity() {
     }
 
     override fun onStage(): Stage {
+        loop = DungeonLoop(launchConfig)
+        pulse.addSystem(loop)
         val stage = Stage()
         stage.background = ColorBackground(RgbaColor(0.051f, 0.067f, 0.090f, 1f))
         return stage
