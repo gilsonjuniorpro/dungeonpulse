@@ -15,7 +15,7 @@ class VitalsHudNode(
 ) : Node() {
     private val safe = DungeonPlayfield.hudSafeBounds()
     private val barX = safe.left + 10f
-    private val barY = safe.top + 48f
+    private val barY = safe.top + 68f
     private val barWidth = 188f
 
     private val trackColor = RgbaColor(0.051f, 0.067f, 0.090f, 0.88f)
