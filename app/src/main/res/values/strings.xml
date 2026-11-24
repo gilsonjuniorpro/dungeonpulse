@@ -93,4 +93,17 @@
     <string name="upgrade_swiftness">Swiftness (+11 SPD)</string>
     <string name="upgrade_haste">Haste (-6% CD)</string>
     <string name="upgrade_shield">Shield (+10 SHD)</string>
+
+    <string name="daily_title">DAILY CHALLENGE</string>
+    <string name="daily_date_fmt">DATE SEED · %1$s</string>
+    <string name="daily_mutator_header">ACTIVE MUTATOR</string>
+    <string name="daily_launch">START DAILY VAULT</string>
+    <string name="daily_completed">CLEARED TODAY</string>
+    <string name="daily_not_completed">NOT CLEARED YET</string>
+    <string name="daily_history_header">RECENT ATTEMPTS</string>
+    <string name="daily_history_empty">No daily vaults completed yet. Enter today\'s seeded challenge!</string>
+    <string name="achievements_title">VAULT TROPHIES</string>
+    <string name="achievements_progress_fmt">Unlocked %1$d / %2$d</string>
+    <string name="achievements_unlocked">UNLOCKED</string>
+    <string name="achievements_locked">LOCKED</string>
 </resources>

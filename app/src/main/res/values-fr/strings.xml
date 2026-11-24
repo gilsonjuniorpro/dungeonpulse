@@ -93,4 +93,17 @@
     <string name="upgrade_swiftness">Célérité (+11 VIT)</string>
     <string name="upgrade_haste">Hâte (-6% RECH)</string>
     <string name="upgrade_shield">Bouclier (+10 BOUC)</string>
+
+    <string name="daily_title">DÉFI QUOTIDIEN</string>
+    <string name="daily_date_fmt">GRAINE · %1$s</string>
+    <string name="daily_mutator_header">MODIFICATEUR ACTIF</string>
+    <string name="daily_launch">LANCER LE CAVEAU DU JOUR</string>
+    <string name="daily_completed">TERMINÉ AUJOURD\'HUI</string>
+    <string name="daily_not_completed">PAS ENCORE TERMINÉ</string>
+    <string name="daily_history_header">TENTATIVES RÉCENTES</string>
+    <string name="daily_history_empty">Aucun défi quotidien terminé. Tentez le caveau du jour !</string>
+    <string name="achievements_title">TROPHÉES DU CAVEAU</string>
+    <string name="achievements_progress_fmt">Débloqués %1$d / %2$d</string>
+    <string name="achievements_unlocked">DÉBLOQUÉ</string>
+    <string name="achievements_locked">VERROUILLÉ</string>
 </resources>

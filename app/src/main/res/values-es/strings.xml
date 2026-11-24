@@ -93,4 +93,17 @@
     <string name="upgrade_swiftness">Agilidad (+11 VEL)</string>
     <string name="upgrade_haste">Celeridad (-6% ENF)</string>
     <string name="upgrade_shield">Escudo (+10 ESC)</string>
+
+    <string name="daily_title">DESAFÍO DIARIO</string>
+    <string name="daily_date_fmt">SEMILLA · %1$s</string>
+    <string name="daily_mutator_header">MUTADOR ACTIVO</string>
+    <string name="daily_launch">INICIAR BÓVEDA DIARIA</string>
+    <string name="daily_completed">COMPLETADO HOY</string>
+    <string name="daily_not_completed">AÚN SIN COMPLETAR</string>
+    <string name="daily_history_header">INTENTOS RECIENTES</string>
+    <string name="daily_history_empty">Aún no completaste bóvedas diarias. ¡Prueba el reto de hoy!</string>
+    <string name="achievements_title">LOGROS DE BÓVEDA</string>
+    <string name="achievements_progress_fmt">Desbloqueados %1$d / %2$d</string>
+    <string name="achievements_unlocked">DESBLOQUEADO</string>
+    <string name="achievements_locked">BLOQUEADO</string>
 </resources>

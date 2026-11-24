@@ -93,4 +93,17 @@
     <string name="upgrade_swiftness">Agilidade (+11 VEL)</string>
     <string name="upgrade_haste">Aceleração (-6% REC)</string>
     <string name="upgrade_shield">Escudo (+10 ESC)</string>
+
+    <string name="daily_title">DESAFIO DIÁRIO</string>
+    <string name="daily_date_fmt">SEMENTE · %1$s</string>
+    <string name="daily_mutator_header">MUTADOR ATIVO</string>
+    <string name="daily_launch">INICIAR COFRE DIÁRIO</string>
+    <string name="daily_completed">CONCLUÍDO HOJE</string>
+    <string name="daily_not_completed">AINDA NÃO CONCLUÍDO</string>
+    <string name="daily_history_header">TENTATIVAS RECENTES</string>
+    <string name="daily_history_empty">Nenhum cofre diário concluído ainda. Entre no desafio de hoje!</string>
+    <string name="achievements_title">TROFÉUS DO COFRE</string>
+    <string name="achievements_progress_fmt">Desbloqueados %1$d / %2$d</string>
+    <string name="achievements_unlocked">DESBLOQUEADO</string>
+    <string name="achievements_locked">BLOQUEADO</string>
 </resources>
