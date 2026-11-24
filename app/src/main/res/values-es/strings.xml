@@ -76,4 +76,21 @@
     <string name="biome_forge">Forja Obsidiana</string>
     <string name="biome_ice">Catacumbas Heladas</string>
     <string name="biome_void">Bóveda del Vacío</string>
+
+    <string name="armory_title">ARMERÍA DE HÉROES</string>
+    <string name="armory_upgrades_header">MEJORAS PERMANENTES</string>
+    <string name="armory_skins_header">ASPECTOS GÓTICOS</string>
+    <string name="armory_credits_fmt">%1$d CR</string>
+    <string name="armory_stars_fmt">%1$d/%2$d ★</string>
+    <string name="armory_rank_fmt">Rango %1$d/%2$d</string>
+    <string name="armory_buy_fmt">COMPRAR %1$d CR</string>
+    <string name="armory_maxed">MÁXIMO</string>
+    <string name="armory_equipped">EQUIPADO</string>
+    <string name="armory_equip">EQUIPAR</string>
+    <string name="armory_need_stars_fmt">REQUIERE %1$d ★</string>
+    <string name="upgrade_vitality">Vitalidad (+16 HP)</string>
+    <string name="upgrade_power">Poder (+4 DAÑO)</string>
+    <string name="upgrade_swiftness">Agilidad (+11 VEL)</string>
+    <string name="upgrade_haste">Celeridad (-6% ENF)</string>
+    <string name="upgrade_shield">Escudo (+10 ESC)</string>
 </resources>

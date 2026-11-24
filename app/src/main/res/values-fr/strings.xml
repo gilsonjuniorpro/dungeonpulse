@@ -76,4 +76,21 @@
     <string name="biome_forge">Forge d\'Obsidienne</string>
     <string name="biome_ice">Catacombes de Glace</string>
     <string name="biome_void">Caveau du Néant</string>
+
+    <string name="armory_title">ARMURERIE DES HÉROS</string>
+    <string name="armory_upgrades_header">AMÉLIORATIONS PERMANENTES</string>
+    <string name="armory_skins_header">APPARENCES GOTHIQUES</string>
+    <string name="armory_credits_fmt">%1$d CR</string>
+    <string name="armory_stars_fmt">%1$d/%2$d ★</string>
+    <string name="armory_rank_fmt">Rang %1$d/%2$d</string>
+    <string name="armory_buy_fmt">ACHETER %1$d CR</string>
+    <string name="armory_maxed">MAX</string>
+    <string name="armory_equipped">ÉQUIPÉ</string>
+    <string name="armory_equip">ÉQUIPER</string>
+    <string name="armory_need_stars_fmt">REQUIS : %1$d ★</string>
+    <string name="upgrade_vitality">Vitalité (+16 PV)</string>
+    <string name="upgrade_power">Puissance (+4 DÉG)</string>
+    <string name="upgrade_swiftness">Célérité (+11 VIT)</string>
+    <string name="upgrade_haste">Hâte (-6% RECH)</string>
+    <string name="upgrade_shield">Bouclier (+10 BOUC)</string>
 </resources>
