@@ -8,13 +8,16 @@ import dungeonpulse.ca.pulse.gfx.DrawContext
 import dungeonpulse.ca.pulse.math.RgbaColor
 import dungeonpulse.ca.pulse.view.Camera
 import dungeonpulse.ca.pulse.world.Node
+import kotlin.math.sin
 
 /**
- * Visual Pulse [Node] rendering the active hero's silhouette, ground shadow, and weapon facing cue.
+ * Visual Pulse [Node] rendering the hero's 2D sprite (when [art] is available), bobbing walk cycle,
+ * i-frame flicker, and aiming chevron.
  */
 class HeroSpriteNode(
     private val hero: HeroState,
     private val animation: HeroAnimationState,
+    private val art: DungeonArtSheet? = null,
 ) : Node() {
     private val shadowColor = RgbaColor(0.02f, 0.03f, 0.05f, 0.55f)
     private val armorDark = RgbaColor(0.14f, 0.18f, 0.24f, 1f)
@@ -31,12 +34,40 @@ class HeroSpriteNode(
         } else {
             1f
         }
+        val bobY = if (animation.pose == HeroPose.Walk) {
+            sin(animation.stateElapsed * 16.0).toFloat() * 3f
+        } else {
+            0f
+        }
 
-        // Ground contact shadow
+        val sheet = art
+        if (sheet != null && sheet.atlas.gpu?.isReady == true) {
+            // Aiming indicator ring in front of hero so controls are immediately clear
+            val accent = hero.spec.accentColor
+            drawContext.setColor(RgbaColor(accent.red, accent.green, accent.blue, 0.85f * flickerAlpha))
+            drawContext.fillCircle(hero.aimX * 26f, hero.aimY * 26f, 4.5f)
+
+            val tint = if (animation.pose == HeroPose.Hurt) {
+                RgbaColor(1f, 0.45f, 0.48f, flickerAlpha)
+            } else {
+                RgbaColor(1f, 1f, 1f, flickerAlpha)
+            }
+            drawContext.setColor(tint)
+            val size = 56f
+            drawContext.drawAtlas(
+                sheet.atlas,
+                sheet.hero(hero.spec.id),
+                -size * 0.5f,
+                -size * 0.56f + bobY,
+                size,
+                size,
+            )
+            return
+        }
+
+        // Geometric fallback for JVM tests
         drawContext.setColor(shadowColor)
         drawContext.fillCircle(0f, 12f, 15f)
-
-        // Outer mantle / body silhouette
         val bodyTint = if (animation.pose == HeroPose.Hurt) {
             hurtFlash
         } else {
@@ -44,12 +75,10 @@ class HeroSpriteNode(
         }
         drawContext.setColor(bodyTint)
         when (hero.spec.id) {
-            HeroId.Vanguard -> drawContext.fillRectangle(-15f, -15f, 30f, 30f)
-            HeroId.Shadow -> drawContext.fillCircle(0f, 0f, 13f)
-            HeroId.Arcane -> drawContext.fillRectangle(-12f, -16f, 24f, 32f)
+            HeroId.Vanguard -> drawContext.fillRectangle(-15f, -15f + bobY, 30f, 30f)
+            HeroId.Shadow -> drawContext.fillCircle(0f, bobY, 13f)
+            HeroId.Arcane -> drawContext.fillRectangle(-12f, -16f + bobY, 24f, 32f)
         }
-
-        // Class accent trim & weapon cue pointing along aim vector
         val accent = hero.spec.accentColor
         drawContext.setColor(RgbaColor(accent.red, accent.green, accent.blue, flickerAlpha))
         drawContext.fillCircle(hero.aimX * 14f, hero.aimY * 14f, 5.5f)

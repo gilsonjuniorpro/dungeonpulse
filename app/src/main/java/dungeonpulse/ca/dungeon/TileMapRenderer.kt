@@ -1,5 +1,6 @@
 package dungeonpulse.ca.dungeon
 
+import dungeonpulse.ca.match.DungeonArtSheet
 import dungeonpulse.ca.match.DungeonPlayfield
 import dungeonpulse.ca.model.TileKind
 import dungeonpulse.ca.pulse.gfx.DrawContext
@@ -21,14 +22,19 @@ data class BiomeTilePalette(
 )
 
 /**
- * Camera-culled procedural tile renderer used before raster atlases load and in headless tests.
+ * Camera-culled dungeon tile renderer using [DungeonArtSheet] when uploaded on GPU and graceful
+ * gothic-tech geometric fallback in headless JVM tests.
  */
 class TileMapRenderer(
     private val blueprint: RoomBlueprint,
     private val tileSize: Float = DungeonPlayfield.TILE_SIZE,
     var palette: BiomeTilePalette = BiomeTilePalette(),
     private val isDoorOpen: (column: Int, row: Int) -> Boolean = { _, _ -> true },
+    private val art: DungeonArtSheet? = null,
+    private val doorStateAt: ((column: Int, row: Int) -> DoorState)? = null,
 ) : Node() {
+    private val white = RgbaColor.white()
+
     init {
         zIndex = 0
     }
@@ -39,12 +45,51 @@ class TileMapRenderer(
         val endCol = (camera.maxX / tileSize).toInt().coerceAtMost(blueprint.columns - 1)
         val endRow = (camera.maxY / tileSize).toInt().coerceAtMost(blueprint.rows - 1)
 
+        val sheet = art
+        val useAtlas = sheet != null && sheet.atlas.gpu?.isReady == true
+        if (useAtlas) {
+            drawContext.setColor(white)
+        }
+
         for (row in startRow..endRow) {
             for (col in startCol..endCol) {
                 val kind = blueprint.tileAt(col, row)
-                if (kind == TileKind.Empty || kind == TileKind.Pit) continue
+                if (kind == TileKind.Empty) continue
                 val x = col * tileSize
                 val y = row * tileSize
+
+                if (useAtlas && sheet != null) {
+                    val region = when (kind) {
+                        TileKind.Floor -> {
+                            val hash = (col * 31 + row * 17) and 15
+                            when {
+                                hash == 0 -> sheet.floorRune
+                                ((col + row) and 1) == 0 -> sheet.floorA
+                                else -> sheet.floorB
+                            }
+                        }
+                        TileKind.Wall -> sheet.wall
+                        TileKind.Torch -> sheet.torchWall
+                        TileKind.Pillar -> sheet.pillar
+                        TileKind.Pit -> sheet.pit
+                        TileKind.Exit -> sheet.exitPortal
+                        TileKind.Hazard -> sheet.hazard
+                        TileKind.Door -> {
+                            val state = doorStateAt?.invoke(col, row)
+                                ?: if (isDoorOpen(col, row)) DoorState.Open else DoorState.LockedCombat
+                            when (state) {
+                                DoorState.Open -> sheet.doorOpen
+                                DoorState.LockedCombat -> sheet.doorLockedCombat
+                                DoorState.LockedKey -> sheet.doorLockedKey
+                            }
+                        }
+                        TileKind.Empty -> continue
+                    }
+                    drawContext.drawAtlas(sheet.atlas, region, x, y, tileSize, tileSize)
+                    continue
+                }
+
+                if (kind == TileKind.Pit) continue
                 when (kind) {
                     TileKind.Floor -> {
                         val checker = ((col + row) and 1) == 0
