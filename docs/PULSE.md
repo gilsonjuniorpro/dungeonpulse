@@ -2,12 +2,12 @@
 
 The full engine README — how to use it, benefits, strengths, and weaknesses — lives next to the source:
 
-**[app/src/main/java/spacewar/ca/pulse/README.md](../app/src/main/java/spacewar/ca/pulse/README.md)**
+**[app/src/main/java/dungeonpulse/ca/pulse/README.md](../app/src/main/java/dungeonpulse/ca/pulse/README.md)**
 
-This page is a short index. Gameplay, menus, and save data live outside `spacewar.ca.pulse`. License: [NOTICE](../NOTICE).
+This page is a short index. Gameplay, menus, and save data live outside `dungeonpulse.ca.pulse`. License: [NOTICE](../NOTICE).
 
-**Source:** `app/src/main/java/spacewar/ca/pulse`  
-**Tests:** `app/src/test/java/spacewar/ca/pulse`  
+**Source:** `app/src/main/java/dungeonpulse/ca/pulse`  
+**Tests:** `app/src/test/java/dungeonpulse/ca/pulse`  
 **Host:** `PulseActivity` → `PulseView` → `Pulse`
 
 Pulse is the original 2D Kotlin runtime Spacewar uses for combat (GLES 2, Android-only, (c) 2026 Gilson Junior).
