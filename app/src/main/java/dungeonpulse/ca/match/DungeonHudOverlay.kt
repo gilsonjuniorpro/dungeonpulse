@@ -61,11 +61,11 @@ class DungeonHudOverlay(
             background = panelDrawable(Color.argb(210, 16, 23, 32), Color.rgb(185, 139, 76), dp(8).toFloat())
         }
 
-        heroStatsText = labelView(13f, Color.rgb(230, 238, 242), bold = true)
-        keysText = labelView(13f, Color.rgb(242, 185, 86), bold = true).apply {
+        heroStatsText = labelView(12f, Color.rgb(230, 238, 242), bold = true)
+        keysText = labelView(12f, Color.rgb(242, 185, 86), bold = true).apply {
             setPadding(dp(14), 0, dp(14), 0)
         }
-        objectiveText = labelView(13f, Color.rgb(56, 232, 214), bold = true).apply {
+        objectiveText = labelView(12f, Color.rgb(56, 232, 214), bold = true).apply {
             gravity = Gravity.CENTER
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         }
@@ -95,7 +95,7 @@ class DungeonHudOverlay(
                 FrameLayout.LayoutParams.WRAP_CONTENT,
                 Gravity.TOP or Gravity.CENTER_HORIZONTAL,
             ).apply {
-                setMargins(dp(16), dp(10), dp(210), 0)
+                setMargins(dp(64), dp(10), dp(220), 0)
             },
         )
 
@@ -181,10 +181,11 @@ class DungeonHudOverlay(
         val cam = session.cameraRig.camera
         if (cam.surfaceWidth <= 0 || cam.surfaceHeight <= 0) return
         val chrome = session.chrome
-        placeLabel(moveLabel, cam.worldToSurface(chrome.stickCenterX, chrome.stickCenterY + chrome.stickRadius + 10f))
-        placeLabel(attackLabel, cam.worldToSurface(chrome.attackBox.centerX, chrome.attackBox.bottom + 8f))
-        placeLabel(dashLabel, cam.worldToSurface(chrome.dashBox.centerX, chrome.dashBox.bottom + 8f))
-        placeLabel(specialLabel, cam.worldToSurface(chrome.specialBox.centerX, chrome.specialBox.top - 12f))
+        chrome.syncToCamera(cam)
+        placeLabel(moveLabel, cam.worldToSurface(chrome.stickCenterX, chrome.stickCenterY + chrome.stickRadius + 12f))
+        placeLabel(attackLabel, cam.worldToSurface(chrome.attackBox.centerX, chrome.attackBox.bottom + 11f))
+        placeLabel(dashLabel, cam.worldToSurface(chrome.dashBox.centerX, chrome.dashBox.bottom + 11f))
+        placeLabel(specialLabel, cam.worldToSurface(chrome.specialBox.centerX, chrome.specialBox.top - 13f))
     }
 
     /** Renders the latest [DungeonHudState] on the Android UI thread. */

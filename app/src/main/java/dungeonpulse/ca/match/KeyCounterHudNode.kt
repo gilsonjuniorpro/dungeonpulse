@@ -6,15 +6,15 @@ import dungeonpulse.ca.pulse.view.Camera
 import dungeonpulse.ca.pulse.world.Node
 
 /**
- * Overlay HUD node displaying held vault keys and optional boss key emblem.
+ * Overlay HUD node displaying held vault keys beneath the vitals gauge.
  */
 class KeyCounterHudNode(
     private val readVaultKeys: () -> Int,
     private val hasBossKey: () -> Boolean = { false },
 ) : Node() {
     private val safe = DungeonPlayfield.hudSafeBounds()
-    private val startX = safe.left + 8f
-    private val startY = safe.top + 52f
+    private val startX = safe.left + 10f
+    private val startY = safe.top + 84f
     private val bronzeKey = RgbaColor(0.725f, 0.545f, 0.298f, 1f)
     private val bossCyan = RgbaColor(0.220f, 0.910f, 0.839f, 1f)
 
