@@ -1,5 +1,6 @@
 package dungeonpulse.ca.audio
 
+import dungeonpulse.ca.model.BiomeKind
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -23,6 +24,16 @@ class ProceduralWavSynthTest {
                 i += 2
             }
             assertTrue("Expected audible waveform for $cue", peak > 500)
+        }
+    }
+
+    @Test
+    fun allFiveBiomesSynthesizeSeamlessAmbientLoops() {
+        for (biome in BiomeKind.entries) {
+            val wav = ProceduralWavSynth.synthesizeAmbientLoop(biome, durationSeconds = 2.0f)
+            assertEquals("RIFF", String(wav, 0, 4))
+            assertEquals("WAVE", String(wav, 8, 4))
+            assertTrue("Ambient WAV too short for $biome", wav.size > 44 + 44_000)
         }
     }
 }
