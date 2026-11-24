@@ -59,4 +59,21 @@
     <string name="result_victory_title">VAULT CONQUERED</string>
     <string name="result_defeat_title">FALLEN IN THE VAULT</string>
     <string name="result_stats_fmt">%1$s\nRooms Cleared: %2$d/%3$d · Peak Combo: x%4$d · Damage Taken: %5$d</string>
+
+    <string name="nav_campaign">CAMPAIGN</string>
+    <string name="nav_quick_play">QUICK PLAY</string>
+    <string name="nav_armory">ARMORY</string>
+    <string name="nav_daily">DAILY</string>
+    <string name="nav_achievements">TROPHIES</string>
+    <string name="nav_settings">SETTINGS</string>
+    <string name="level_select_title">CAMPAIGN VAULTS</string>
+    <string name="level_vault_fmt">VAULT %1$d</string>
+    <string name="level_stage_fmt">STAGE %1$d</string>
+    <string name="level_locked">LOCKED</string>
+    <string name="level_best_score_fmt">Best: %1$d</string>
+    <string name="biome_crypt">Sunken Crypt</string>
+    <string name="biome_fungal">Fungal Hollow</string>
+    <string name="biome_forge">Obsidian Forge</string>
+    <string name="biome_ice">Ice Catacombs</string>
+    <string name="biome_void">Void Vault</string>
 </resources>

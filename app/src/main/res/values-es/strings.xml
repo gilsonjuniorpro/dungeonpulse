@@ -59,4 +59,21 @@
     <string name="result_victory_title">BÓVEDA CONQUISTADA</string>
     <string name="result_defeat_title">CAÍDO EN LA BÓVEDA</string>
     <string name="result_stats_fmt">%1$s\nSalas Limpias: %2$d/%3$d · Combo Máx.: x%4$d · Daño Recibido: %5$d</string>
+
+    <string name="nav_campaign">CAMPAÑA</string>
+    <string name="nav_quick_play">PARTIDA RÁPIDA</string>
+    <string name="nav_armory">ARMERÍA</string>
+    <string name="nav_daily">DIARIO</string>
+    <string name="nav_achievements">LOGROS</string>
+    <string name="nav_settings">AJUSTES</string>
+    <string name="level_select_title">BÓVEDAS DE CAMPAÑA</string>
+    <string name="level_vault_fmt">BÓVEDA %1$d</string>
+    <string name="level_stage_fmt">FASE %1$d</string>
+    <string name="level_locked">BLOQUEADO</string>
+    <string name="level_best_score_fmt">Mejor: %1$d</string>
+    <string name="biome_crypt">Cripta Sumergida</string>
+    <string name="biome_fungal">Caverna Fúngica</string>
+    <string name="biome_forge">Forja Obsidiana</string>
+    <string name="biome_ice">Catacumbas Heladas</string>
+    <string name="biome_void">Bóveda del Vacío</string>
 </resources>
