@@ -74,41 +74,41 @@ Legend: `[x]` Done · `[~]` In Progress · `[ ]` Planned
 
 | PR | Status | Slice |
 |---:|:---:|---|
-| 051 | [ ] | Add `HeroId` (Vanguard, Shadow, Arcane) and `HeroSpec` base stats catalog with tests |
-| 052 | [ ] | Add `HeroVitals` (HP, maxHP, shield/energy, invulnerability timer) with damage/heal tests |
-| 053 | [ ] | Add `HeroState` position, velocity, aim vector, and facing direction model |
-| 054 | [ ] | Add `HeroMovementController` applying analog stick input with acceleration and friction |
-| 055 | [ ] | Add `DashController` with burst velocity, cooldown, energy cost, and dash i-frames |
-| 056 | [ ] | Add `DashController` unit tests verifying i-frame window and wall-clamp safety |
-| 057 | [ ] | Add Pulse `ArcadeWorld` integration for knockback impulses and wall/actor bounce |
-| 058 | [ ] | Add knockback damping unit tests ensuring zero post-separation jitter |
-| 059 | [ ] | Add `MeleeHitbox` arc geometry (origin, angle, radius, sweep) with overlap tests |
-| 060 | [ ] | Add `Projectile` poolable entity backed by Pulse `Pool<Projectile>` |
-| 061 | [ ] | Add `ProjectilePool` recycle tests guaranteeing zero leak across 1,000 fire/expire cycles |
-| 062 | [ ] | Add Vanguard primary melee cleave attack and swing cadence rules with tests |
-| 063 | [ ] | Add Shadow primary rapid twin-dagger / throwing-knife volley rules with tests |
-| 064 | [ ] | Add Arcane primary homing/piercing rune-bolt attack rules with tests |
-| 065 | [ ] | Add Vanguard Special: **Aegis Slam** (shockwave knockback + temporary shield) with tests |
-| 066 | [ ] | Add Shadow Special: **Phantom Blink** (phase dash leaving shadow slash) with tests |
-| 067 | [ ] | Add Arcane Special: **Rune Nova** (radial arcane burst + glowing `PointLight` aura) with tests |
-| 068 | [ ] | Add `SpecialCooldownTracker` managing charge time, kill-refund bonuses, and ready state |
-| 069 | [ ] | Add `CombatDamageResolver` applying armor, shield absorption, crits, and hit-stop frames |
-| 070 | [ ] | Add `CombatDamageResolver` unit tests covering lethal damage, overkill, and i-frame ignore |
-| 071 | [ ] | Add `HeroAnimationState` (Idle, Walk, Attack, Dash, Hurt, Dead) state machine with tests |
-| 072 | [ ] | Add `HeroSpriteNode` composing hero body, weapon indicator, and shadow under Pulse `Node` |
-| 073 | [ ] | Add `DungeonChrome` building Pulse `Camera.overlay` controls in playfield world units |
-| 074 | [ ] | Add virtual `Joystick` hotspot on `DungeonChrome` wired to `HeroMovementController` |
-| 075 | [ ] | Add Attack `TouchButton` hotspot with hold-to-repeat support on `DungeonChrome` |
-| 076 | [ ] | Add Dash and Special `TouchButton` hotspots with radial cooldown indicator |
-| 077 | [ ] | Add Pause `TouchButton` hotspot and pause state freeze in `DungeonLoop` |
-| 078 | [ ] | Add `DungeonChrome` unit tests verifying letterbox `surfaceToWorld` hit-testing across aspect ratios |
-| 079 | [ ] | Add `VitalsHudNode` rendering HP bar, shield/energy bar, and low-HP pulse on `Camera.overlay` |
-| 080 | [ ] | Add `KeyCounterHudNode` rendering collected vault keys and boss key indicator |
-| 081 | [ ] | Add `MinimapHudNode` drawing room graph squares, hero marker, and exit room on `Camera.overlay` |
-| 082 | [ ] | Add `ComboTracker` counting timed chain kills and multiplier decay with tests |
-| 083 | [ ] | Add `HudToastQueue` displaying localized loot and room-clear callouts via Android overlay view |
-| 084 | [ ] | Add hardware keyboard/gamepad directional + action bindings via Pulse `InputProcessor` |
-| 085 | [ ] | Add `DungeonLoop` end-to-end JVM simulation test verifying hero move, attack, dash, and pause |
+| 051 | [x] | Add `HeroId` (Vanguard, Shadow, Arcane) and `HeroSpec` base stats catalog with tests |
+| 052 | [x] | Add `HeroVitals` (HP, maxHP, shield/energy, invulnerability timer) with damage/heal tests |
+| 053 | [x] | Add `HeroState` position, velocity, aim vector, and facing direction model |
+| 054 | [x] | Add `HeroMovementController` applying analog stick input with acceleration and friction |
+| 055 | [x] | Add `DashController` with burst velocity, cooldown, energy cost, and dash i-frames |
+| 056 | [x] | Add `DashController` unit tests verifying i-frame window and wall-clamp safety |
+| 057 | [x] | Add Pulse `ArcadeWorld` integration for knockback impulses and wall/actor bounce |
+| 058 | [x] | Add knockback damping unit tests ensuring zero post-separation jitter |
+| 059 | [x] | Add `MeleeHitbox` arc geometry (origin, angle, radius, sweep) with overlap tests |
+| 060 | [x] | Add `Projectile` poolable entity backed by Pulse `Pool<Projectile>` |
+| 061 | [x] | Add `ProjectilePool` recycle tests guaranteeing zero leak across 1,000 fire/expire cycles |
+| 062 | [x] | Add Vanguard primary melee cleave attack and swing cadence rules with tests |
+| 063 | [x] | Add Shadow primary rapid twin-dagger / throwing-knife volley rules with tests |
+| 064 | [x] | Add Arcane primary homing/piercing rune-bolt attack rules with tests |
+| 065 | [x] | Add Vanguard Special: **Aegis Slam** (shockwave knockback + temporary shield) with tests |
+| 066 | [x] | Add Shadow Special: **Phantom Blink** (phase dash leaving shadow slash) with tests |
+| 067 | [x] | Add Arcane Special: **Rune Nova** (radial arcane burst + glowing `PointLight` aura) with tests |
+| 068 | [x] | Add `SpecialCooldownTracker` managing charge time, kill-refund bonuses, and ready state |
+| 069 | [x] | Add `CombatDamageResolver` applying armor, shield absorption, crits, and hit-stop frames |
+| 070 | [x] | Add `CombatDamageResolver` unit tests covering lethal damage, overkill, and i-frame ignore |
+| 071 | [x] | Add `HeroAnimationState` (Idle, Walk, Attack, Dash, Hurt, Dead) state machine with tests |
+| 072 | [x] | Add `HeroSpriteNode` composing hero body, weapon indicator, and shadow under Pulse `Node` |
+| 073 | [x] | Add `DungeonChrome` building Pulse `Camera.overlay` controls in playfield world units |
+| 074 | [x] | Add virtual `Joystick` hotspot on `DungeonChrome` wired to `HeroMovementController` |
+| 075 | [x] | Add Attack `TouchButton` hotspot with hold-to-repeat support on `DungeonChrome` |
+| 076 | [x] | Add Dash and Special `TouchButton` hotspots with radial cooldown indicator |
+| 077 | [x] | Add Pause `TouchButton` hotspot and pause state freeze in `DungeonLoop` |
+| 078 | [x] | Add `DungeonChrome` unit tests verifying letterbox `surfaceToWorld` hit-testing across aspect ratios |
+| 079 | [x] | Add `VitalsHudNode` rendering HP bar, shield/energy bar, and low-HP pulse on `Camera.overlay` |
+| 080 | [x] | Add `KeyCounterHudNode` rendering collected vault keys and boss key indicator |
+| 081 | [x] | Add `MinimapHudNode` drawing room graph squares, hero marker, and exit room on `Camera.overlay` |
+| 082 | [x] | Add `ComboTracker` counting timed chain kills and multiplier decay with tests |
+| 083 | [x] | Add `HudToastQueue` displaying localized loot and room-clear callouts via Android overlay view |
+| 084 | [x] | Add hardware keyboard/gamepad directional + action bindings via Pulse `InputProcessor` |
+| 085 | [x] | Add `DungeonLoop` end-to-end JVM simulation test verifying hero move, attack, dash, and pause |
 
 ---
 
