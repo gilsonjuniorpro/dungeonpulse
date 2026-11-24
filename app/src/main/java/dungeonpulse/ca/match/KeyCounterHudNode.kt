@@ -14,7 +14,7 @@ class KeyCounterHudNode(
 ) : Node() {
     private val safe = DungeonPlayfield.hudSafeBounds()
     private val startX = safe.left + 10f
-    private val startY = safe.top + 84f
+    private val startY = safe.top + 104f
     private val bronzeKey = RgbaColor(0.725f, 0.545f, 0.298f, 1f)
     private val bossCyan = RgbaColor(0.220f, 0.910f, 0.839f, 1f)
 

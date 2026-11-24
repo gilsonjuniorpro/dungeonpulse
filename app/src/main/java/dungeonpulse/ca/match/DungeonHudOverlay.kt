@@ -93,9 +93,9 @@ class DungeonHudOverlay(
             FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT,
                 FrameLayout.LayoutParams.WRAP_CONTENT,
-                Gravity.TOP or Gravity.CENTER_HORIZONTAL,
+                Gravity.TOP or Gravity.START,
             ).apply {
-                setMargins(dp(64), dp(10), dp(220), 0)
+                setMargins(dp(106), dp(8), dp(248), 0)
             },
         )
 
@@ -116,20 +116,20 @@ class DungeonHudOverlay(
             },
         )
 
-        // Bottom-center onboarding tip explaining controls on first launch
-        onboardingHint = labelView(13f, Color.rgb(230, 238, 242), bold = false).apply {
+        // Non-overlapping top-center onboarding tip clearing joystick and action buttons
+        onboardingHint = labelView(11.5f, Color.rgb(230, 238, 242), bold = false).apply {
             text = context.getString(R.string.hud_onboarding_hint)
-            setPadding(dp(16), dp(8), dp(16), dp(8))
-            background = panelDrawable(Color.argb(220, 18, 26, 36), Color.rgb(56, 232, 214), dp(8).toFloat())
+            setPadding(dp(14), dp(6), dp(14), dp(6))
+            background = panelDrawable(Color.argb(215, 18, 26, 36), Color.rgb(56, 232, 214), dp(8).toFloat())
         }
         root.addView(
             onboardingHint,
             FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.WRAP_CONTENT,
                 FrameLayout.LayoutParams.WRAP_CONTENT,
-                Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL,
+                Gravity.TOP or Gravity.CENTER_HORIZONTAL,
             ).apply {
-                bottomMargin = dp(20)
+                topMargin = dp(62)
             },
         )
 
