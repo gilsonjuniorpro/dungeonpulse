@@ -37,36 +37,36 @@ Legend: `[x]` Done · `[~]` In Progress · `[ ]` Planned
 
 | PR | Status | Slice |
 |---:|:---:|---|
-| 021 | [ ] | Add `TileKind` enum (floor, wall, pit, door, torch, pillar, exit) and walkability rules with tests |
-| 022 | [ ] | Add `RoomKind` enum (Start, Combat, Treasure, Elite, Rest, Boss) and metadata catalog |
-| 023 | [ ] | Add `RoomBlueprint` tile grid model and `BooleanGrid` walkability exporter with unit tests |
-| 024 | [ ] | Add `TmxRoomAdapter` loading TMX room templates via Pulse `TmxLoader` into `TileMap` |
-| 025 | [ ] | Add `RoomGraph` model representing connected rooms, cardinal doorways, and locked edges |
-| 026 | [ ] | Add `RoomGraphValidator` enforcing reachability, no orphan rooms, and valid boss path with tests |
-| 027 | [ ] | Add `DungeonFloorBuilder` assembling multi-room floor layouts from deterministic seeds |
-| 028 | [ ] | Add corridor stitching and doorway tile carving between adjacent rooms with unit tests |
-| 029 | [ ] | Add `DoorState` (Open, LockedCombat, LockedKey) and room-clear unlock transitions with tests |
-| 030 | [ ] | Add `TileCollider` resolving circle/AABB movement against solid wall tiles with corner sliding |
-| 031 | [ ] | Add `TileCollider` edge-case unit tests (high-speed dash clamping, diagonal corner slide) |
-| 032 | [ ] | Add `DungeonSpatialIndex` wrapping Pulse `SpatialHash` for actor, projectile, and trigger queries |
-| 033 | [ ] | Add `DungeonContactWorld` wiring Pulse `CollisionWorld` Enter/Stay/Exit callbacks for triggers |
-| 034 | [ ] | Add `DoorTrigger` zone detection notifying `DungeonLoop` when the hero steps through a doorway |
-| 035 | [ ] | Add `RoomTransitionController` clamping active room bounds and triggering room-enter motion |
-| 036 | [ ] | Add `DungeonCameraRig` wrapping Pulse `SmoothCamera` / `BoundCamera` with map-edge clamping |
-| 037 | [ ] | Add `DungeonCameraRig` unit tests verifying camera never crosses outer dungeon bounds |
-| 038 | [ ] | Add `CameraShake` integration for combat impacts verifying overlay hit-test stability |
-| 039 | [ ] | Add `TorchLightRig` spawning Pulse `PointLight` sources on torch tiles with subtle flicker |
-| 040 | [ ] | Add `ExitPortalLight` pulsing cyan rune `PointLight` on unlocked boss/exit portals |
-| 041 | [ ] | Add `RoomVisibilityMap` (Unseen, Explored, Active) flood-fill reveal logic using `BooleanGrid` |
-| 042 | [ ] | Add `RoomVisibilityMap` unit tests verifying fog reveal and corridor sightlines |
-| 043 | [ ] | Add `MinimapModel` summarizing discovered rooms, doors, chests, and boss icon |
-| 044 | [ ] | Add `TileMapRenderer` binding procedural Crypt fallback tiles when no GPU atlas is present |
-| 045 | [ ] | Add `BiomeParallaxBackdrop` rendering multi-layer depth planes beneath room pits and edges |
-| 046 | [ ] | Add `TileMap` draw-recording unit tests verifying visible-room culling via `RecordingDrawContext` |
-| 047 | [ ] | Add `PropCatalog` (crates, braziers, runestones, floor cracks) with decorative vs solid flags |
-| 048 | [ ] | Add destructible prop health and shard-drop hook with unit tests |
-| 049 | [ ] | Add fixture room TMX asset (`assets/maps/crypt_fixture.tmx`) for deterministic tests |
-| 050 | [ ] | Add integration test loading `crypt_fixture.tmx` through `TmxLoader` and verifying walkability |
+| 021 | [x] | Add `TileKind` enum (floor, wall, pit, door, torch, pillar, exit) and walkability rules with tests |
+| 022 | [x] | Add `RoomKind` enum (Start, Combat, Treasure, Elite, Rest, Boss) and metadata catalog |
+| 023 | [x] | Add `RoomBlueprint` tile grid model and `BooleanGrid` walkability exporter with unit tests |
+| 024 | [x] | Add `TmxRoomAdapter` loading TMX room templates via Pulse `TmxLoader` into `TileMap` |
+| 025 | [x] | Add `RoomGraph` model representing connected rooms, cardinal doorways, and locked edges |
+| 026 | [x] | Add `RoomGraphValidator` enforcing reachability, no orphan rooms, and valid boss path with tests |
+| 027 | [x] | Add `DungeonFloorBuilder` assembling multi-room floor layouts from deterministic seeds |
+| 028 | [x] | Add corridor stitching and doorway tile carving between adjacent rooms with unit tests |
+| 029 | [x] | Add `DoorState` (Open, LockedCombat, LockedKey) and room-clear unlock transitions with tests |
+| 030 | [x] | Add `TileCollider` resolving circle/AABB movement against solid wall tiles with corner sliding |
+| 031 | [x] | Add `TileCollider` edge-case unit tests (high-speed dash clamping, diagonal corner slide) |
+| 032 | [x] | Add `DungeonSpatialIndex` wrapping Pulse `SpatialHash` for actor, projectile, and trigger queries |
+| 033 | [x] | Add `DungeonContactWorld` wiring Pulse `CollisionWorld` Enter/Stay/Exit callbacks for triggers |
+| 034 | [x] | Add `DoorTrigger` zone detection notifying `DungeonLoop` when the hero steps through a doorway |
+| 035 | [x] | Add `RoomTransitionController` clamping active room bounds and triggering room-enter motion |
+| 036 | [x] | Add `DungeonCameraRig` wrapping Pulse `SmoothCamera` / `BoundCamera` with map-edge clamping |
+| 037 | [x] | Add `DungeonCameraRig` unit tests verifying camera never crosses outer dungeon bounds |
+| 038 | [x] | Add `CameraShake` integration for combat impacts verifying overlay hit-test stability |
+| 039 | [x] | Add `TorchLightRig` spawning Pulse `PointLight` sources on torch tiles with subtle flicker |
+| 040 | [x] | Add `ExitPortalLight` pulsing cyan rune `PointLight` on unlocked boss/exit portals |
+| 041 | [x] | Add `RoomVisibilityMap` (Unseen, Explored, Active) flood-fill reveal logic using `BooleanGrid` |
+| 042 | [x] | Add `RoomVisibilityMap` unit tests verifying fog reveal and corridor sightlines |
+| 043 | [x] | Add `MinimapModel` summarizing discovered rooms, doors, chests, and boss icon |
+| 044 | [x] | Add `TileMapRenderer` binding procedural Crypt fallback tiles when no GPU atlas is present |
+| 045 | [x] | Add `BiomeParallaxBackdrop` rendering multi-layer depth planes beneath room pits and edges |
+| 046 | [x] | Add `TileMap` draw-recording unit tests verifying visible-room culling via `RecordingDrawContext` |
+| 047 | [x] | Add `PropCatalog` (crates, braziers, runestones, floor cracks) with decorative vs solid flags |
+| 048 | [x] | Add destructible prop health and shard-drop hook with unit tests |
+| 049 | [x] | Add fixture room TMX asset (`assets/maps/crypt_fixture.tmx`) for deterministic tests |
+| 050 | [x] | Add integration test loading `crypt_fixture.tmx` through `TmxLoader` and verifying walkability |
 
 ---
 
