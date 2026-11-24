@@ -106,4 +106,25 @@
     <string name="achievements_progress_fmt">Desbloqueados %1$d / %2$d</string>
     <string name="achievements_unlocked">DESBLOQUEADO</string>
     <string name="achievements_locked">BLOQUEADO</string>
+
+    <string name="settings_title">AJUSTES</string>
+    <string name="settings_master_vol">Volumen Maestro</string>
+    <string name="settings_sfx_vol">Volumen de Efectos</string>
+    <string name="settings_music_vol">Volumen Ambiental</string>
+    <string name="settings_haptics">Vibración de Combate</string>
+    <string name="settings_minimap">Mostrar Minimapa</string>
+    <string name="settings_language">Idioma</string>
+    <string name="difficulty_normal">NORMAL</string>
+    <string name="difficulty_hard">DIFÍCIL</string>
+    <string name="difficulty_insane">LOCURA</string>
+    <string name="difficulty_unlock_hint">Supera la Bóveda 15 para desbloquear Difícil y Locura</string>
+    <string name="action_next_vault">SIGUIENTE BÓVEDA</string>
+    <string name="action_mute_audio">SILENCIAR</string>
+    <string name="action_unmute_audio">ACTIVAR AUDIO</string>
+    <string name="action_back">VOLVER</string>
+    <string name="boss_crypt_lord">Señor de la Cripta</string>
+    <string name="boss_spore_matriarch">Matriarca Fúngica</string>
+    <string name="boss_forge_colossus">Coloso de la Forja</string>
+    <string name="boss_frost_lich">Lich Helado</string>
+    <string name="boss_void_archon">Arconte del Vacío</string>
 </resources>

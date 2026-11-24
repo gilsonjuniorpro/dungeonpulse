@@ -106,4 +106,25 @@
     <string name="achievements_progress_fmt">Unlocked %1$d / %2$d</string>
     <string name="achievements_unlocked">UNLOCKED</string>
     <string name="achievements_locked">LOCKED</string>
+
+    <string name="settings_title">SETTINGS</string>
+    <string name="settings_master_vol">Master Volume</string>
+    <string name="settings_sfx_vol">Combat SFX Volume</string>
+    <string name="settings_music_vol">Biome Ambient Volume</string>
+    <string name="settings_haptics">Combat Haptics</string>
+    <string name="settings_minimap">Show Minimap</string>
+    <string name="settings_language">Language</string>
+    <string name="difficulty_normal">NORMAL</string>
+    <string name="difficulty_hard">HARD</string>
+    <string name="difficulty_insane">INSANE</string>
+    <string name="difficulty_unlock_hint">Clear Vault 15 to unlock Hard &amp; Insane</string>
+    <string name="action_next_vault">NEXT VAULT</string>
+    <string name="action_mute_audio">MUTE AUDIO</string>
+    <string name="action_unmute_audio">UNMUTE AUDIO</string>
+    <string name="action_back">BACK</string>
+    <string name="boss_crypt_lord">Crypt Lord</string>
+    <string name="boss_spore_matriarch">Spore Matriarch</string>
+    <string name="boss_forge_colossus">Forge Colossus</string>
+    <string name="boss_frost_lich">Frost Lich</string>
+    <string name="boss_void_archon">Void Archon</string>
 </resources>

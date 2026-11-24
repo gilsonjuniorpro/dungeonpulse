@@ -106,4 +106,25 @@
     <string name="achievements_progress_fmt">Débloqués %1$d / %2$d</string>
     <string name="achievements_unlocked">DÉBLOQUÉ</string>
     <string name="achievements_locked">VERROUILLÉ</string>
+
+    <string name="settings_title">PARAMÈTRES</string>
+    <string name="settings_master_vol">Volume Principal</string>
+    <string name="settings_sfx_vol">Volume des Effets</string>
+    <string name="settings_music_vol">Volume Ambiant</string>
+    <string name="settings_haptics">Vibrations de Combat</string>
+    <string name="settings_minimap">Afficher la Minicarte</string>
+    <string name="settings_language">Langue</string>
+    <string name="difficulty_normal">NORMAL</string>
+    <string name="difficulty_hard">DIFFICILE</string>
+    <string name="difficulty_insane">DÉMENT</string>
+    <string name="difficulty_unlock_hint">Terminez le Caveau 15 pour débloquer Difficile et Dément</string>
+    <string name="action_next_vault">CAVEAU SUIVANT</string>
+    <string name="action_mute_audio">COUPER LE SON</string>
+    <string name="action_unmute_audio">ACTIVER LE SON</string>
+    <string name="action_back">RETOUR</string>
+    <string name="boss_crypt_lord">Seigneur de la Crypte</string>
+    <string name="boss_spore_matriarch">Matriarche Fongique</string>
+    <string name="boss_forge_colossus">Colosse de la Forge</string>
+    <string name="boss_frost_lich">Liche Glaciale</string>
+    <string name="boss_void_archon">Archonte du Néant</string>
 </resources>
