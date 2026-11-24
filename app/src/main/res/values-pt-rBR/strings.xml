@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Dungeon Pulse</string>
+    <string name="start_title">DUNGEON PULSE</string>
+    <string name="start_subtitle">Desça aos cofres iluminados por runas</string>
+    <string name="action_enter_vault">ENTRAR NO COFRE</string>
 </resources>

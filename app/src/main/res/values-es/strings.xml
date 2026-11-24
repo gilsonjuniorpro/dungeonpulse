@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Dungeon Pulse</string>
+    <string name="start_title">DUNGEON PULSE</string>
+    <string name="start_subtitle">Desciende a las bóvedas iluminadas por runas</string>
+    <string name="action_enter_vault">ENTRAR A LA BÓVEDA</string>
 </resources>

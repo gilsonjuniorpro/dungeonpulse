@@ -14,6 +14,24 @@
         android:theme="@style/Theme.DungeonPulse">
 
         <activity
+            android:name=".ui.activities.SplashActivity"
+            android:exported="true"
+            android:noHistory="true"
+            android:screenOrientation="landscape"
+            android:theme="@style/Theme.DungeonPulse">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".ui.activities.StartActivity"
+            android:exported="false"
+            android:screenOrientation="landscape"
+            android:theme="@style/Theme.DungeonPulse" />
+
+        <activity
             android:name=".match.PulseDungeonActivity"
             android:exported="false"
             android:screenOrientation="landscape"
