@@ -11,13 +11,14 @@ import dungeonpulse.ca.pulse.world.Node
 import kotlin.math.sin
 
 /**
- * Visual Pulse [Node] rendering the hero's 2D sprite (when [art] is available), bobbing walk cycle,
- * i-frame flicker, and aiming chevron.
+ * Visual Pulse [Node] rendering the hero's 2D sprite (when [art] is available), equipped Armory
+ * [skinTint], bobbing walk cycle, i-frame flicker, and aiming chevron.
  */
 class HeroSpriteNode(
     private val hero: HeroState,
     private val animation: HeroAnimationState,
     private val art: DungeonArtSheet? = null,
+    private val skinTint: RgbaColor = RgbaColor.white(),
 ) : Node() {
     private val shadowColor = RgbaColor(0.02f, 0.03f, 0.05f, 0.55f)
     private val armorDark = RgbaColor(0.14f, 0.18f, 0.24f, 1f)
@@ -42,7 +43,6 @@ class HeroSpriteNode(
 
         val sheet = art
         if (sheet != null && sheet.atlas.gpu?.isReady == true) {
-            // Aiming indicator ring in front of hero so controls are immediately clear
             val accent = hero.spec.accentColor
             drawContext.setColor(RgbaColor(accent.red, accent.green, accent.blue, 0.85f * flickerAlpha))
             drawContext.fillCircle(hero.aimX * 26f, hero.aimY * 26f, 4.5f)
@@ -50,7 +50,7 @@ class HeroSpriteNode(
             val tint = if (animation.pose == HeroPose.Hurt) {
                 RgbaColor(1f, 0.45f, 0.48f, flickerAlpha)
             } else {
-                RgbaColor(1f, 1f, 1f, flickerAlpha)
+                RgbaColor(skinTint.red, skinTint.green, skinTint.blue, flickerAlpha * skinTint.alpha)
             }
             drawContext.setColor(tint)
             val size = 56f
@@ -65,13 +65,18 @@ class HeroSpriteNode(
             return
         }
 
-        // Geometric fallback for JVM tests
+        // Geometric fallback for JVM tests (incorporates equipped skin tint)
         drawContext.setColor(shadowColor)
         drawContext.fillCircle(0f, 12f, 15f)
         val bodyTint = if (animation.pose == HeroPose.Hurt) {
             hurtFlash
         } else {
-            RgbaColor(armorDark.red, armorDark.green, armorDark.blue, flickerAlpha)
+            RgbaColor(
+                (armorDark.red * skinTint.red).coerceIn(0f, 1f),
+                (armorDark.green * skinTint.green).coerceIn(0f, 1f),
+                (armorDark.blue * skinTint.blue).coerceIn(0f, 1f),
+                flickerAlpha,
+            )
         }
         drawContext.setColor(bodyTint)
         when (hero.spec.id) {
@@ -80,7 +85,14 @@ class HeroSpriteNode(
             HeroId.Arcane -> drawContext.fillRectangle(-12f, -16f + bobY, 24f, 32f)
         }
         val accent = hero.spec.accentColor
-        drawContext.setColor(RgbaColor(accent.red, accent.green, accent.blue, flickerAlpha))
+        drawContext.setColor(
+            RgbaColor(
+                (accent.red * skinTint.red).coerceIn(0f, 1f),
+                (accent.green * skinTint.green).coerceIn(0f, 1f),
+                (accent.blue * skinTint.blue).coerceIn(0f, 1f),
+                flickerAlpha,
+            ),
+        )
         drawContext.fillCircle(hero.aimX * 14f, hero.aimY * 14f, 5.5f)
     }
 }
