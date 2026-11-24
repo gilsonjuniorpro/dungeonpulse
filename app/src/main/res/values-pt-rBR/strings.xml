@@ -2,6 +2,61 @@
 <resources>
     <string name="app_name">Dungeon Pulse</string>
     <string name="start_title">DUNGEON PULSE</string>
-    <string name="start_subtitle">Desça aos cofres iluminados por runas</string>
+    <string name="start_subtitle">Ação top-down nos cofres rúnicos</string>
     <string name="action_enter_vault">ENTRAR NO COFRE</string>
+    <string name="action_how_to_play">COMO JOGAR</string>
+    <string name="action_resume">CONTINUAR</string>
+    <string name="action_restart">TENTAR NOVAMENTE</string>
+    <string name="action_back_to_menu">MENU PRINCIPAL</string>
+    <string name="action_got_it">ENTENDI</string>
+    <string name="action_close">FECHAR</string>
+
+    <string name="hero_select_header">ESCOLHA SEU HERÓI</string>
+    <string name="hero_vanguard_name">Vanguarda</string>
+    <string name="hero_vanguard_role">Corte Pesado · Impacto Égide</string>
+    <string name="hero_vanguard_desc">Golpes largos de espada, alta vida e onda de choque 360° que restaura escudo.</string>
+    <string name="hero_shadow_name">Sombra</string>
+    <string name="hero_shadow_role">Adagas Duplas · Salto Fantasma</string>
+    <string name="hero_shadow_desc">O mais veloz: dispara adagas rápidas e atravessa inimigos cortando.</string>
+    <string name="hero_arcane_name">Arcano</string>
+    <string name="hero_arcane_role">Raio Rúnico · Nova Rúnica</string>
+    <string name="hero_arcane_desc">Raios perfurantes guiados, alto escudo e explosão ciano de 8 projéteis.</string>
+    <string name="stat_hp">VIDA</string>
+    <string name="stat_shield">ESCUDO</string>
+    <string name="stat_speed">VELOC.</string>
+
+    <string name="how_to_play_title">COMO JOGAR</string>
+    <string name="htp_controls_title">1. CONTROLES</string>
+    <string name="htp_controls_body">Arraste o analógico ESQUERDO para andar e mirar. Toque em ATACAR (espada), DASH (esquiva invulnerável) e ESPECIAL (estrela) quando carregar.</string>
+    <string name="htp_goal_title">2. OBJETIVO DO COFRE</string>
+    <string name="htp_goal_body">Explore as salas usando o minimapa no topo direito. Salas de combate trancam até todos os inimigos caírem. Pegue a Chave de Bronze para abrir o portão do Chefe.</string>
+    <string name="htp_heroes_title">3. TRÊS HERÓIS</string>
+    <string name="htp_heroes_body">Vanguarda domina de perto com escudo. Sombra esquiva e dispara adagas velozes. Arcano perfura grupos à distância com raios rúnicos.</string>
+    <string name="htp_tips_title">4. DICAS DE COMBATE</string>
+    <string name="htp_tips_body">O escudo ciano absorve dano antes da vida. Fique atento aos círculos vermelhos no chão — dê Dash antes do golpe de Golens e Elites!</string>
+
+    <string name="hud_hero_vitals_fmt">%1$s · HP %2$d/%3$d · ESC %4$d</string>
+    <string name="hud_keys_fmt">Chaves: %1$d</string>
+    <string name="hud_obj_explore_fmt">Salas %1$d/%2$d · Atravesse uma porta ciano aberta</string>
+    <string name="hud_obj_combat_fmt">COMBATE · Derrote %1$d inimigos para abrir as portas</string>
+    <string name="hud_obj_unlock_boss">Chave obtida! Siga no minimapa até a sala vermelha do Chefe</string>
+    <string name="hud_obj_defeat_boss">SALA DO CHEFE · Derrote o Senhor da Cripta!</string>
+    <string name="hud_onboarding_hint">Arraste à ESQUERDA para mover · Toque em ATACAR, DASH ou ESPECIAL à direita</string>
+    <string name="hud_btn_move">MOVER</string>
+    <string name="hud_btn_attack">ATACAR</string>
+    <string name="hud_btn_dash">DASH</string>
+    <string name="hud_btn_special">ESPECIAL</string>
+    <string name="hud_quick_help_body">ANALÓGICO ESQUERDO: Mover e mirar\nATACAR: Arma principal (segure para repetir)\nDASH: Esquiva com invencibilidade\nESPECIAL: Poder do herói (recarrega mais rápido ao abater)\nOBJETIVO: Limpe salas, pegue a Chave de Bronze e vença o Chefe!</string>
+
+    <string name="toast_room_clear">SALA LIMPA · PORTAS ABERTAS</string>
+    <string name="toast_key_found">CHAVE DO COFRE OBTIDA!</string>
+    <string name="toast_door_locked">TRANCADA · ENCONTRE A CHAVE DE BRONZE</string>
+    <string name="toast_boss_incoming">O SENHOR DA CRIPTA DESPERTA!</string>
+    <string name="toast_loot_pickup">+%1$d CRÉDITOS</string>
+
+    <string name="pause_title">JOGO PAUSADO</string>
+    <string name="pause_subtitle">Sua vida, escudo e chaves estão salvos.</string>
+    <string name="result_victory_title">COFRE CONQUISTADO</string>
+    <string name="result_defeat_title">DERROTADO NO COFRE</string>
+    <string name="result_stats_fmt">%1$s\nSalas Limpas: %2$d/%3$d · Combo Máx.: x%4$d · Dano Sofrido: %5$d</string>
 </resources>

@@ -2,8 +2,13 @@ package dungeonpulse.ca.match
 
 import android.content.Context
 import android.content.Intent
+import android.os.Handler
+import android.os.Looper
+import android.view.View
+import android.widget.FrameLayout
 import dungeonpulse.ca.pulse.Pulse
 import dungeonpulse.ca.pulse.android.PulseActivity
+import dungeonpulse.ca.pulse.android.PulseView
 import dungeonpulse.ca.pulse.config.Layout
 import dungeonpulse.ca.pulse.config.PulseSettings
 import dungeonpulse.ca.pulse.config.ResolutionFit
@@ -27,14 +32,27 @@ data class DungeonLaunchConfig(
 }
 
 /**
- * Android Activity hosting the Pulse OpenGL ES 2.0 dungeon runtime.
- *
- * Simulation runs exclusively on the GL thread; Compose menus launch this activity via [createIntent].
+ * Android Activity hosting the Pulse OpenGL ES 2.0 dungeon runtime with gothic-tech 2D atlas art
+ * and localized Android HUD overlay chrome.
  */
 class PulseDungeonActivity : PulseActivity() {
     private lateinit var overlay: Overlay
     private lateinit var session: PlayableVaultSession
+    private lateinit var hudOverlay: DungeonHudOverlay
+    private var artSheet: DungeonArtSheet? = null
     private var launchConfig: DungeonLaunchConfig = DungeonLaunchConfig()
+    private var showingQuickHelp: Boolean = false
+
+    private val uiHandler = Handler(Looper.getMainLooper())
+    private val hudRefresh = object : Runnable {
+        override fun run() {
+            if (::session.isInitialized && ::hudOverlay.isInitialized) {
+                hudOverlay.alignControlLabels(session)
+                hudOverlay.render(session.hudSnapshot(), showingQuickHelp)
+            }
+            uiHandler.postDelayed(this, 100L)
+        }
+    }
 
     override fun onBoot(): Pulse {
         launchConfig = DungeonLaunchConfig(
@@ -43,7 +61,8 @@ class PulseDungeonActivity : PulseActivity() {
             seed = intent.getLongExtra(EXTRA_SEED, 1001L),
         ).normalized()
 
-        session = PlayableVaultSession(launchConfig)
+        val tempSession = PlayableVaultSession(launchConfig)
+        session = tempSession
         overlay = Overlay()
         session.cameraRig.camera.overlay = overlay
         return Pulse(
@@ -59,11 +78,67 @@ class PulseDungeonActivity : PulseActivity() {
         )
     }
 
+    override fun onAssets() {
+        artSheet = DungeonAtlasFactory.build(pulse.textures)
+        session.art = artSheet
+    }
+
+    override fun wrapContent(surface: PulseView): View {
+        hudOverlay = DungeonHudOverlay(this).apply {
+            onResume = {
+                showingQuickHelp = false
+                if (::session.isInitialized) session.pauseController.resume()
+            }
+            onOpenHelp = {
+                showingQuickHelp = true
+                if (::session.isInitialized) session.pauseController.pause()
+            }
+            onDismissHelp = {
+                showingQuickHelp = false
+                if (::session.isInitialized) session.pauseController.resume()
+            }
+            onRestart = {
+                startActivity(createIntent(this@PulseDungeonActivity, launchConfig.levelId, launchConfig.heroId, launchConfig.seed + 1L))
+                finish()
+            }
+            onQuitToMenu = {
+                finish()
+            }
+        }
+        val root = FrameLayout(this)
+        root.addView(
+            surface,
+            FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT,
+            ),
+        )
+        root.addView(
+            hudOverlay.root,
+            FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT,
+            ),
+        )
+        return root
+    }
+
     override fun onStage(): Stage {
+        // Bind the camera built in onBoot to the live session so SmoothCamera + overlay stay unified
         val stage = session.buildStage(overlay)
         pulse.addSystem(session.loop)
         pulse.input.add(DungeonKeyInput(session))
         return stage
+    }
+
+    override fun onResume() {
+        super.onResume()
+        uiHandler.post(hudRefresh)
+    }
+
+    override fun onPause() {
+        uiHandler.removeCallbacks(hudRefresh)
+        super.onPause()
     }
 
     companion object {

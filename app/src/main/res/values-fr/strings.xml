@@ -2,6 +2,61 @@
 <resources>
     <string name="app_name">Dungeon Pulse</string>
     <string name="start_title">DUNGEON PULSE</string>
-    <string name="start_subtitle">Descendez dans les caveaux éclairés par les runes</string>
+    <string name="start_subtitle">Action top-down dans les caveaux runiques</string>
     <string name="action_enter_vault">ENTRER DANS LE CAVEAU</string>
+    <string name="action_how_to_play">COMMENT JOUER</string>
+    <string name="action_resume">REPRENDRE</string>
+    <string name="action_restart">REJOUER</string>
+    <string name="action_back_to_menu">MENU PRINCIPAL</string>
+    <string name="action_got_it">COMPRIS</string>
+    <string name="action_close">FERMER</string>
+
+    <string name="hero_select_header">CHOISISSEZ VOTRE HÉROS</string>
+    <string name="hero_vanguard_name">Avant-Garde</string>
+    <string name="hero_vanguard_role">Fendoir · Choc Égide</string>
+    <string name="hero_vanguard_desc">Larges coups d\'épée, haute vitalité et onde 360° restaurant le bouclier.</string>
+    <string name="hero_shadow_name">Ombre</string>
+    <string name="hero_shadow_role">Dagues Doubles · Saut Spectral</string>
+    <string name="hero_shadow_desc">Le plus rapide : rafales de dagues et percée fantôme tranchante.</string>
+    <string name="hero_arcane_name">Arcane</string>
+    <string name="hero_arcane_role">Trait Runique · Nova Runique</string>
+    <string name="hero_arcane_desc">Traits perforants guidés, fort bouclier et nova cyan à 8 projectiles.</string>
+    <string name="stat_hp">PV</string>
+    <string name="stat_shield">BOUCLIER</string>
+    <string name="stat_speed">VITESSE</string>
+
+    <string name="how_to_play_title">COMMENT JOUER</string>
+    <string name="htp_controls_title">1. CONTRÔLES</string>
+    <string name="htp_controls_body">Glissez le stick GAUCHE pour bouger et viser. Touchez ATTAQUER (épée), DASH (esquive invulnérable) et SPÉCIAL (étoile) une fois chargé.</string>
+    <string name="htp_goal_title">2. OBJECTIF</string>
+    <string name="htp_goal_body">Explorez les salles via la minicarte en haut à droite. Les salles de combat se verrouillent jusqu\'à élimination totale. Trouvez la Clé de Bronze pour ouvrir le Boss.</string>
+    <string name="htp_heroes_title">3. TROIS HÉROS</string>
+    <string name="htp_heroes_body">Avant-Garde brille au corps-à-corps. Ombre harcèle à grande vitesse. Arcane transperce les groupes à distance.</string>
+    <string name="htp_tips_title">4. CONSEILS</string>
+    <string name="htp_tips_body">Le bouclier cyan absorbe les dégâts avant vos PV. Esquivez les cercles rouges au sol avant l\'impact des Golems et Élites.</string>
+
+    <string name="hud_hero_vitals_fmt">%1$s · PV %2$d/%3$d · BOUC %4$d</string>
+    <string name="hud_keys_fmt">Clés : %1$d</string>
+    <string name="hud_obj_explore_fmt">Salles %1$d/%2$d · Franchissez une porte cyan ouverte</string>
+    <string name="hud_obj_combat_fmt">COMBAT · Éliminez %1$d ennemis pour rouvrir les portes</string>
+    <string name="hud_obj_unlock_boss">Clé prête ! Suivez la minicarte vers la salle rouge du Boss</string>
+    <string name="hud_obj_defeat_boss">SALLE DU BOSS · Vainquez le Seigneur de la Crypte !</string>
+    <string name="hud_onboarding_hint">Glissez à GAUCHE pour bouger · Touchez ATTAQUER, DASH ou SPÉCIAL à droite</string>
+    <string name="hud_btn_move">BOUGER</string>
+    <string name="hud_btn_attack">ATTAQUER</string>
+    <string name="hud_btn_dash">DASH</string>
+    <string name="hud_btn_special">SPÉCIAL</string>
+    <string name="hud_quick_help_body">STICK GAUCHE : Bouger et viser\nATTAQUER : Arme principale (maintenir)\nDASH : Esquive invulnérable\nSPÉCIAL : Pouvoir du héros\nOBJECTIF : Nettoyez les salles, prenez la Clé de Bronze et battez le Boss.</string>
+
+    <string name="toast_room_clear">SALLE NETTOYÉE · PORTES OUVERTES</string>
+    <string name="toast_key_found">CLÉ DU CAVEAU OBTENUE !</string>
+    <string name="toast_door_locked">VERROUILLÉ · TROUVEZ LA CLÉ DE BRONZE</string>
+    <string name="toast_boss_incoming">LE SEIGNEUR DE LA CRYPTE S\'ÉVEILLE !</string>
+    <string name="toast_loot_pickup">+%1$d CRÉDITS</string>
+
+    <string name="pause_title">CAVEAU EN PAUSE</string>
+    <string name="pause_subtitle">Vos PV, votre bouclier et vos clés sont conservés.</string>
+    <string name="result_victory_title">CAVEAU CONQUIS</string>
+    <string name="result_defeat_title">TOMBÉ DANS LE CAVEAU</string>
+    <string name="result_stats_fmt">%1$s\nSalles nettoyées : %2$d/%3$d · Combo max : x%4$d · Dégâts subis : %5$d</string>
 </resources>

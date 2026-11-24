@@ -4,6 +4,7 @@ import dungeonpulse.ca.dungeon.BiomeParallaxBackdrop
 import dungeonpulse.ca.dungeon.CombatCameraShake
 import dungeonpulse.ca.dungeon.CorridorStitcher
 import dungeonpulse.ca.dungeon.DoorController
+import dungeonpulse.ca.dungeon.DoorState
 import dungeonpulse.ca.dungeon.DoorTriggerOutcome
 import dungeonpulse.ca.dungeon.DoorTriggerSystem
 import dungeonpulse.ca.dungeon.DungeonCameraRig
@@ -59,12 +60,13 @@ import dungeonpulse.ca.util.DungeonSeed
 import kotlin.math.hypot
 
 /**
- * Renders live pooled enemies, projectiles, and brief melee slash arcs on the Pulse stage.
+ * Renders live pooled enemies, enemy HP bars, projectiles, and melee slash arcs on the Pulse stage.
  */
 class VaultEntitiesNode(
     private val enemies: EnemyPool,
     private val projectiles: ProjectilePool,
     private val activeSwings: () -> List<Pair<MeleeHitbox, Float>>,
+    private val art: DungeonArtSheet? = null,
 ) : Node() {
     private val shadow = RgbaColor(0.02f, 0.03f, 0.05f, 0.50f)
     private val bruiserColor = RgbaColor(0.68f, 0.34f, 0.30f, 1f)
@@ -76,60 +78,109 @@ class VaultEntitiesNode(
     private val hitFlashColor = RgbaColor(0.98f, 0.96f, 0.90f, 1f)
     private val heroShotColor = RgbaColor(0.22f, 0.91f, 0.84f, 1f)
     private val enemyShotColor = RgbaColor(0.92f, 0.34f, 0.38f, 1f)
-    private val slashColor = RgbaColor(0.725f, 0.545f, 0.298f, 0.45f)
+    private val slashColor = RgbaColor(0.22f, 0.91f, 0.84f, 0.48f)
+    private val hpBarBg = RgbaColor(0.05f, 0.07f, 0.09f, 0.85f)
+    private val hpBarFill = RgbaColor(0.88f, 0.31f, 0.37f, 0.95f)
 
     init {
         zIndex = 9
     }
 
     override fun onRender(drawContext: DrawContext, camera: Camera) {
+        val sheet = art
+        val useAtlas = sheet != null && sheet.atlas.gpu?.isReady == true
+
         // Active melee slash highlights
         for ((swing, alpha) in activeSwings()) {
-            drawContext.setColor(RgbaColor(slashColor.red, slashColor.green, slashColor.blue, alpha * 0.45f))
-            drawContext.fillCircle(swing.originX, swing.originY, swing.radius * 0.72f)
+            if (useAtlas && sheet != null) {
+                val sz = swing.radius * 1.6f
+                drawContext.setColor(RgbaColor(1f, 1f, 1f, alpha.coerceIn(0f, 1f)))
+                drawContext.drawAtlas(sheet.atlas, sheet.slashArc, swing.originX - sz * 0.5f, swing.originY - sz * 0.5f, sz, sz)
+            } else {
+                drawContext.setColor(RgbaColor(slashColor.red, slashColor.green, slashColor.blue, alpha * 0.45f))
+                drawContext.fillCircle(swing.originX, swing.originY, swing.radius * 0.72f)
+            }
         }
 
-        // Enemies with contact shadow and hit-flash
+        // Enemies with sprite art + miniature overhead HP bar
         for (enemy in enemies.activeEnemies) {
             if (!enemy.isAlive) continue
             val r = enemy.spec.radius
-            drawContext.setColor(shadow)
-            drawContext.fillCircle(enemy.x, enemy.y + r * 0.6f, r)
-            val tint = if (enemy.hitFlashRemaining > 0f) {
-                hitFlashColor
+            if (useAtlas && sheet != null) {
+                val size = r * 3.1f
+                drawContext.setColor(if (enemy.hitFlashRemaining > 0f) RgbaColor(1f, 0.45f, 0.45f, 1f) else RgbaColor.white())
+                drawContext.drawAtlas(
+                    sheet.atlas,
+                    sheet.enemy(enemy.kind),
+                    enemy.x - size * 0.5f,
+                    enemy.y - size * 0.56f,
+                    size,
+                    size,
+                )
             } else {
-                when (enemy.kind) {
-                    EnemyKind.Bruiser -> bruiserColor
-                    EnemyKind.Cultist -> cultistColor
-                    EnemyKind.Runner -> runnerColor
-                    EnemyKind.Golem -> golemColor
-                    EnemyKind.Warden -> wardenColor
-                    EnemyKind.Boss -> bossColor
+                drawContext.setColor(shadow)
+                drawContext.fillCircle(enemy.x, enemy.y + r * 0.6f, r)
+                val tint = if (enemy.hitFlashRemaining > 0f) {
+                    hitFlashColor
+                } else {
+                    when (enemy.kind) {
+                        EnemyKind.Bruiser -> bruiserColor
+                        EnemyKind.Cultist -> cultistColor
+                        EnemyKind.Runner -> runnerColor
+                        EnemyKind.Golem -> golemColor
+                        EnemyKind.Warden -> wardenColor
+                        EnemyKind.Boss -> bossColor
+                    }
+                }
+                drawContext.setColor(tint)
+                if (enemy.kind == EnemyKind.Golem || enemy.kind == EnemyKind.Boss) {
+                    drawContext.fillRectangle(enemy.x - r, enemy.y - r, r * 2f, r * 2f)
+                } else {
+                    drawContext.fillCircle(enemy.x, enemy.y, r)
                 }
             }
-            drawContext.setColor(tint)
-            if (enemy.kind == EnemyKind.Golem || enemy.kind == EnemyKind.Boss) {
-                drawContext.fillRectangle(enemy.x - r, enemy.y - r, r * 2f, r * 2f)
-            } else {
-                drawContext.fillCircle(enemy.x, enemy.y, r)
-            }
+
+            // Overhead health bar
+            val maxHp = enemy.spec.maxHp.coerceAtLeast(1)
+            val frac = (enemy.hp.toFloat() / maxHp).coerceIn(0f, 1f)
+            val barW = r * 2.1f
+            val barX = enemy.x - barW * 0.5f
+            val barY = enemy.y - r * 1.45f
+            drawContext.setColor(hpBarBg)
+            drawContext.fillRectangle(barX, barY, barW, 4.5f)
+            drawContext.setColor(hpBarFill)
+            drawContext.fillRectangle(barX, barY, barW * frac, 4.5f)
         }
 
         // Active hero and enemy projectiles
         for (shot in projectiles.activeProjectiles) {
             if (!shot.active) continue
-            drawContext.setColor(if (shot.owner == ProjectileOwner.Hero) heroShotColor else enemyShotColor)
-            drawContext.fillCircle(shot.x, shot.y, shot.radius)
+            if (useAtlas && sheet != null) {
+                val sz = shot.radius * 3.2f
+                drawContext.setColor(RgbaColor.white())
+                drawContext.drawAtlas(
+                    sheet.atlas,
+                    if (shot.owner == ProjectileOwner.Hero) sheet.projHero else sheet.projEnemy,
+                    shot.x - sz * 0.5f,
+                    shot.y - sz * 0.5f,
+                    sz,
+                    sz,
+                )
+            } else {
+                drawContext.setColor(if (shot.owner == ProjectileOwner.Hero) heroShotColor else enemyShotColor)
+                drawContext.fillCircle(shot.x, shot.y, shot.radius)
+            }
         }
     }
 }
 
 /**
  * Playable GL-thread dungeon session wiring floor generation, A* enemy AI, hero combat,
- * PointLight torches, smooth camera follow, and overlay HUD controls.
+ * PointLight torches, smooth camera follow, gothic 2D atlas rendering, and HUD snapshots.
  */
 class PlayableVaultSession(
     val config: DungeonLaunchConfig,
+    var art: DungeonArtSheet? = null,
 ) : DungeonChromeListener {
     val graph: RoomGraph = DungeonFloorBuilder.build(
         seed = config.seed,
@@ -194,6 +245,7 @@ class PlayableVaultSession(
     private var vaultKeys: Int = 0
     private var currentRoomLocked: Boolean = false
     private var hitStopRemaining: Float = 0f
+    private var playerInteracted: Boolean = false
 
     val transitions: RoomTransitionController = RoomTransitionController(
         graph = graph,
@@ -215,6 +267,40 @@ class PlayableVaultSession(
         cameraRig.snapTo(hero.x, hero.y)
     }
 
+    /** Produces a thread-safe snapshot for [DungeonHudOverlay]. */
+    fun hudSnapshot(): DungeonHudState {
+        val activeRoom = graph.room(transitions.activeRoomId)
+        val aliveCount = enemies.activeEnemies.count { it.isAlive }
+        val objective = when {
+            activeRoom?.kind == RoomKind.Boss && aliveCount > 0 -> VaultObjective.DefeatBoss
+            currentRoomLocked && aliveCount > 0 -> VaultObjective.DefeatRoomEnemies
+            vaultKeys > 0 -> VaultObjective.UnlockBossDoor
+            else -> VaultObjective.ExploreRooms
+        }
+        return DungeonHudState(
+            heroId = hero.spec.id,
+            levelId = config.levelId,
+            hp = hero.vitals.hp,
+            maxHp = hero.vitals.maxHp,
+            shield = hero.vitals.shield,
+            maxShield = hero.vitals.maxShield,
+            vaultKeys = vaultKeys,
+            activeRoomNumber = transitions.activeRoomId + 1,
+            totalRooms = graph.rooms.size,
+            activeRoomKind = activeRoom?.kind ?: RoomKind.Start,
+            aliveEnemies = aliveCount,
+            clearedRooms = clearedRooms.size,
+            comboCount = combo.count,
+            peakCombo = combo.peakCount,
+            damageTaken = hero.vitals.totalDamageTaken,
+            objective = objective,
+            activeToast = toasts.active,
+            isPaused = if (::loop.isInitialized) loop.isPaused else false,
+            phase = if (::loop.isInitialized) loop.phase else DungeonRunPhase.Running,
+            showOnboardingHint = !playerInteracted,
+        )
+    }
+
     /** Attaches stage visuals, lights, overlay controls, and returns the playable [Stage]. */
     fun buildStage(overlay: Overlay): Stage {
         loop = DungeonLoop(
@@ -223,7 +309,7 @@ class PlayableVaultSession(
         )
         pauseController = PauseController(loop)
         chrome = DungeonChrome(overlay, listener = this)
-        overlay += JoystickHudNode(chrome.joystick)
+        overlay += JoystickHudNode(chrome.joystick, art = art)
         overlay += ActionButtonsHudNode(
             chrome = chrome,
             dashReadyFraction = {
@@ -231,6 +317,7 @@ class PlayableVaultSession(
                 (1f - dash.cooldownSeconds / cd).coerceIn(0f, 1f)
             },
             specialReadyFraction = { specialCooldown.readyFraction },
+            art = art,
         )
         overlay += VitalsHudNode(hero.vitals)
         overlay += KeyCounterHudNode(readVaultKeys = { vaultKeys })
@@ -244,14 +331,29 @@ class PlayableVaultSession(
             blueprint = floor.blueprint,
             tileSize = DungeonPlayfield.TILE_SIZE,
             isDoorOpen = { _, _ -> !currentRoomLocked },
+            art = art,
+            doorStateAt = { col, row -> resolveDoorTileState(col, row) },
         )
         stage += TelegraphIndicatorNode { collectTelegraphs() }
-        stage += VaultEntitiesNode(enemies, projectiles) { swingFlashes }
-        hero.node += HeroSpriteNode(hero, heroAnim)
+        stage += VaultEntitiesNode(enemies, projectiles, { swingFlashes }, art = art)
+        hero.node += HeroSpriteNode(hero, heroAnim, art = art)
         stage += hero.node
         stage += TorchLightRig(floor.blueprint, DungeonPlayfield.TILE_SIZE)
         stage.sortByZIndex()
         return stage
+    }
+
+    private fun resolveDoorTileState(col: Int, row: Int): DoorState {
+        if (currentRoomLocked) return DoorState.LockedCombat
+        val wx = (col + 0.5f) * DungeonPlayfield.TILE_SIZE
+        val wy = (row + 0.5f) * DungeonPlayfield.TILE_SIZE
+        val zones = triggers.zonesByRoom[transitions.activeRoomId].orEmpty()
+        for (z in zones) {
+            if (z.bounds.contains(wx, wy)) {
+                return doors.state(z.fromRoomId, z.toRoomId)
+            }
+        }
+        return DoorState.Open
     }
 
     fun step(deltaSeconds: Float) {
@@ -274,26 +376,22 @@ class PlayableVaultSession(
         shake.update(dt)
         physics.update(dt)
 
-        // Decay melee flash arcs
         for (i in swingFlashes.size - 1 downTo 0) {
             val (box, remaining) = swingFlashes[i]
             val next = remaining - dt * 5f
             if (next <= 0f) swingFlashes.removeAt(i) else swingFlashes[i] = box to next
         }
 
-        // Hero movement or dash
         val dashMove = dash.update(hero, collider, dt)
         if (dashMove == null) {
             movement.step(hero, stickX, stickY, collider, dt)
         }
         heroAnim.update(hero, dash.isDashing, dt)
 
-        // Sustained primary attack
         if (attackInput.shouldFireAndConsumeBuffer()) {
             performPrimaryAttack()
         }
 
-        // Projectiles & collisions
         projectiles.update(dt, floor.blueprint, DungeonPlayfield.TILE_SIZE)
         resolveHeroProjectiles()
         val heroShotDamage = EnemyProjectileResolver.resolveHits(hero, projectiles)
@@ -302,17 +400,16 @@ class PlayableVaultSession(
             shake.trigger(ShakeProfile.LightHit)
         }
 
-        // Enemy AI updates
         updateEnemies(dt)
         EnemySeparation.resolve(enemies.activeEnemies, collider, dt)
 
-        // Check room clear & door crossing
         checkRoomClear()
         checkDoorCrossing()
         cameraRig.update(dt)
     }
 
     override fun onMoveStick(axisX: Float, axisY: Float) {
+        if (hypot(axisX.toDouble(), axisY.toDouble()) > 0.25) playerInteracted = true
         stickX = axisX
         stickY = axisY
     }
@@ -323,6 +420,7 @@ class PlayableVaultSession(
     }
 
     override fun onAttackDown() {
+        playerInteracted = true
         attackInput.onPress()
     }
 
@@ -331,12 +429,14 @@ class PlayableVaultSession(
     }
 
     override fun onDashPress() {
+        playerInteracted = true
         if (dash.tryDash(hero, stickX, stickY)) {
             shake.trigger(ShakeProfile.LightHit)
         }
     }
 
     override fun onSpecialPress() {
+        playerInteracted = true
         if (!hero.isAlive || !specialCooldown.consume()) return
         heroAnim.triggerAttack(0.28f)
         shake.trigger(ShakeProfile.SpecialCast)
@@ -446,7 +546,6 @@ class PlayableVaultSession(
             if (enemy.hitFlashRemaining > 0f) {
                 enemy.hitFlashRemaining = (enemy.hitFlashRemaining - dt).coerceAtLeast(0f)
             }
-            // Sync knockback node back into enemy coords
             enemy.setPosition(enemy.node.x, enemy.node.y)
             when (enemy.kind) {
                 EnemyKind.Bruiser -> {
@@ -541,6 +640,9 @@ class PlayableVaultSession(
             spawnedRooms += roomId
             currentRoomLocked = true
             doors.sealForCombat(roomId)
+            if (room.kind == RoomKind.Boss) {
+                toasts.push(HudToast(HudToastKind.BossIncoming))
+            }
             val waves = SpawnTable.wavesForRoom(config.levelId, room.kind, config.seed + roomId)
             val wave = waves.firstOrNull() ?: return
             val bounds = transitions.roomWorldBounds(roomId)
