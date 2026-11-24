@@ -23,11 +23,15 @@ data class DungeonLaunchConfig(
     val levelId: Int = 1,
     val heroId: String = "vanguard",
     val seed: Long = 1001L,
+    val difficultyId: String = "normal",
+    val dailyDateKey: String? = null,
+    val mutatorId: String? = null,
 ) {
     /** Clamps level ID to the 1..15 campaign range and normalizes blank hero IDs. */
     fun normalized(): DungeonLaunchConfig = copy(
         levelId = levelId.coerceIn(1, 15),
         heroId = heroId.trim().lowercase().ifEmpty { "vanguard" },
+        difficultyId = difficultyId.trim().lowercase().ifEmpty { "normal" },
     )
 }
 
@@ -59,6 +63,9 @@ class PulseDungeonActivity : PulseActivity() {
             levelId = intent.getIntExtra(EXTRA_LEVEL_ID, 1),
             heroId = intent.getStringExtra(EXTRA_HERO_ID) ?: "vanguard",
             seed = intent.getLongExtra(EXTRA_SEED, 1001L),
+            difficultyId = intent.getStringExtra(EXTRA_DIFFICULTY_ID) ?: "normal",
+            dailyDateKey = intent.getStringExtra(EXTRA_DAILY_DATE_KEY),
+            mutatorId = intent.getStringExtra(EXTRA_MUTATOR_ID),
         ).normalized()
 
         val tempSession = PlayableVaultSession(launchConfig)
@@ -98,7 +105,17 @@ class PulseDungeonActivity : PulseActivity() {
                 if (::session.isInitialized) session.pauseController.resume()
             }
             onRestart = {
-                startActivity(createIntent(this@PulseDungeonActivity, launchConfig.levelId, launchConfig.heroId, launchConfig.seed + 1L))
+                startActivity(
+                    createIntent(
+                        context = this@PulseDungeonActivity,
+                        levelId = launchConfig.levelId,
+                        heroId = launchConfig.heroId,
+                        seed = launchConfig.seed + 1L,
+                        difficultyId = launchConfig.difficultyId,
+                        dailyDateKey = launchConfig.dailyDateKey,
+                        mutatorId = launchConfig.mutatorId,
+                    ),
+                )
                 finish()
             }
             onQuitToMenu = {
@@ -124,7 +141,6 @@ class PulseDungeonActivity : PulseActivity() {
     }
 
     override fun onStage(): Stage {
-        // Bind the camera built in onBoot to the live session so SmoothCamera + overlay stay unified
         val stage = session.buildStage(overlay)
         pulse.addSystem(session.loop)
         pulse.input.add(DungeonKeyInput(session))
@@ -145,17 +161,26 @@ class PulseDungeonActivity : PulseActivity() {
         const val EXTRA_LEVEL_ID: String = "dungeonpulse.extra.LEVEL_ID"
         const val EXTRA_HERO_ID: String = "dungeonpulse.extra.HERO_ID"
         const val EXTRA_SEED: String = "dungeonpulse.extra.SEED"
+        const val EXTRA_DIFFICULTY_ID: String = "dungeonpulse.extra.DIFFICULTY_ID"
+        const val EXTRA_DAILY_DATE_KEY: String = "dungeonpulse.extra.DAILY_DATE_KEY"
+        const val EXTRA_MUTATOR_ID: String = "dungeonpulse.extra.MUTATOR_ID"
 
-        /** Builds an Intent configured to boot a specific dungeon level and hero. */
+        /** Builds an Intent configured to boot a specific dungeon level, hero, difficulty, and optional daily mutator. */
         fun createIntent(
             context: Context,
             levelId: Int = 1,
             heroId: String = "vanguard",
             seed: Long = 1001L + levelId,
+            difficultyId: String = "normal",
+            dailyDateKey: String? = null,
+            mutatorId: String? = null,
         ): Intent = Intent(context, PulseDungeonActivity::class.java).apply {
             putExtra(EXTRA_LEVEL_ID, levelId)
             putExtra(EXTRA_HERO_ID, heroId)
             putExtra(EXTRA_SEED, seed)
+            putExtra(EXTRA_DIFFICULTY_ID, difficultyId)
+            if (dailyDateKey != null) putExtra(EXTRA_DAILY_DATE_KEY, dailyDateKey)
+            if (mutatorId != null) putExtra(EXTRA_MUTATOR_ID, mutatorId)
         }
     }
 }
