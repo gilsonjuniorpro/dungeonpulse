@@ -15,6 +15,12 @@
     public static final ** CREATOR;
 }
 
+# Keep Pulse GL renderer and Dungeon enums used by wire IDs.
+-keepclassmembers enum dungeonpulse.ca.model.** {
+    public static **[] values();
+    public static ** valueOf(java.lang.String);
+}
+
 # Kotlin metadata used by Room and Compose.
 -keepattributes *Annotation*, InnerClasses, Signature, EnclosingMethod
 
