@@ -6,6 +6,10 @@ import android.os.Handler
 import android.os.Looper
 import android.view.View
 import android.widget.FrameLayout
+import dungeonpulse.ca.audio.BiomeAmbientTrack
+import dungeonpulse.ca.audio.DungeonAudioBank
+import dungeonpulse.ca.gameplay.HeroStatsCalculator
+import dungeonpulse.ca.model.HeroId
 import dungeonpulse.ca.pulse.Pulse
 import dungeonpulse.ca.pulse.android.PulseActivity
 import dungeonpulse.ca.pulse.android.PulseView
@@ -15,6 +19,16 @@ import dungeonpulse.ca.pulse.config.ResolutionFit
 import dungeonpulse.ca.pulse.loop.FixedStep
 import dungeonpulse.ca.pulse.world.Overlay
 import dungeonpulse.ca.pulse.world.Stage
+import dungeonpulse.ca.repository.DungeonDatabase
+import dungeonpulse.ca.repository.DungeonRepository
+import dungeonpulse.ca.repository.ProgressAwardService
+import dungeonpulse.ca.util.SettingsStore
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 
 /**
  * Launch parameters extracted from [PulseDungeonActivity] intent extras.
@@ -36,23 +50,32 @@ data class DungeonLaunchConfig(
 }
 
 /**
- * Android Activity hosting the Pulse OpenGL ES 2.0 dungeon runtime with gothic-tech 2D atlas art
- * and localized Android HUD overlay chrome.
+ * Android Activity hosting the Pulse OpenGL ES 2.0 dungeon runtime with Room progression persistence,
+ * Armory hero upgrades, procedural Pulse Mixer audio, gothic-tech 2D atlas art, and localized HUD chrome.
  */
 class PulseDungeonActivity : PulseActivity() {
     private lateinit var overlay: Overlay
     private lateinit var session: PlayableVaultSession
     private lateinit var hudOverlay: DungeonHudOverlay
     private var artSheet: DungeonArtSheet? = null
+    private var audioBank: DungeonAudioBank? = null
+    private var ambientTrack: BiomeAmbientTrack? = null
     private var launchConfig: DungeonLaunchConfig = DungeonLaunchConfig()
     private var showingQuickHelp: Boolean = false
+    private var persistedResult: Boolean = false
+    private val ioScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     private val uiHandler = Handler(Looper.getMainLooper())
     private val hudRefresh = object : Runnable {
         override fun run() {
             if (::session.isInitialized && ::hudOverlay.isInitialized) {
+                val snap = session.hudSnapshot()
                 hudOverlay.alignControlLabels(session)
-                hudOverlay.render(session.hudSnapshot(), showingQuickHelp)
+                hudOverlay.render(snap, showingQuickHelp)
+                if (!persistedResult && (snap.phase == DungeonRunPhase.Victory || snap.phase == DungeonRunPhase.Defeat)) {
+                    persistedResult = true
+                    persistCompletedRun()
+                }
             }
             uiHandler.postDelayed(this, 100L)
         }
@@ -68,8 +91,19 @@ class PulseDungeonActivity : PulseActivity() {
             mutatorId = intent.getStringExtra(EXTRA_MUTATOR_ID),
         ).normalized()
 
-        val tempSession = PlayableVaultSession(launchConfig)
-        session = tempSession
+        val settings = SettingsStore(this).read()
+        val heroId = HeroId.fromWireId(launchConfig.heroId)
+        val upgradedSpec = runCatching {
+            val repo = DungeonRepository(DungeonDatabase.getInstance(this).dungeonDao())
+            val ranks = runBlocking(Dispatchers.IO) { repo.getUpgradeRanks(heroId) }
+            HeroStatsCalculator.effectiveSpec(heroId, ranks)
+        }.getOrNull()
+
+        session = PlayableVaultSession(
+            config = launchConfig,
+            heroSpecOverride = upgradedSpec,
+            showMinimap = settings.showMinimap,
+        )
         overlay = Overlay()
         session.cameraRig.camera.overlay = overlay
         return Pulse(
@@ -88,6 +122,17 @@ class PulseDungeonActivity : PulseActivity() {
     override fun onAssets() {
         artSheet = DungeonAtlasFactory.build(pulse.textures)
         session.art = artSheet
+
+        val settings = SettingsStore(this).read()
+        val bank = DungeonAudioBank(pulse.mixer).apply {
+            applySettings(settings)
+            runCatching { loadIntoAndroid(this@PulseDungeonActivity) }
+        }
+        audioBank = bank
+        session.audio = bank
+        ambientTrack = pulse.mixer.own(BiomeAmbientTrack(session.levelSpec.biome, pulse.mixer)).apply {
+            play(loop = true)
+        }
     }
 
     override fun wrapContent(surface: PulseView): View {
@@ -149,12 +194,33 @@ class PulseDungeonActivity : PulseActivity() {
 
     override fun onResume() {
         super.onResume()
+        ambientTrack?.play(loop = true)
         uiHandler.post(hudRefresh)
     }
 
     override fun onPause() {
         uiHandler.removeCallbacks(hudRefresh)
+        ambientTrack?.pause()
         super.onPause()
+    }
+
+    override fun onDestroy() {
+        ioScope.cancel()
+        super.onDestroy()
+    }
+
+    private fun persistCompletedRun() {
+        val appContext = applicationContext
+        val dailyKey = launchConfig.dailyDateKey
+        ioScope.launch {
+            runCatching {
+                val repo = DungeonRepository(DungeonDatabase.getInstance(appContext).dungeonDao())
+                val existing = repo.getLevel(launchConfig.levelId)
+                val firstClear = existing == null || !existing.cleared
+                val result = session.buildRunResult(isFirstClear = firstClear)
+                ProgressAwardService(repo).applyRun(result, dailyDateKey = dailyKey)
+            }
+        }
     }
 
     companion object {
