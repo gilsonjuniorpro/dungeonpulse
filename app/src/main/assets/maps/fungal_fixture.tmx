@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<map version="1.10" tiledversion="1.10.2" orientation="orthogonal" renderorder="right-down" width="9" height="7" tilewidth="48" tileheight="48" infinite="0">
+ <tileset firstgid="1" name="dungeon" tilewidth="48" tileheight="48" tilecount="8" columns="8"/>
+ <layer id="1" name="ground" width="9" height="7">
+  <data encoding="csv">
+2,2,5,2,4,2,5,2,2,
+2,1,1,1,1,1,1,1,2,
+2,1,1,8,1,8,1,1,2,
+4,1,1,1,6,1,1,1,4,
+2,1,1,8,1,8,1,1,2,
+2,1,1,1,1,1,1,1,2,
+2,2,5,2,4,2,5,2,2
+</data>
+ </layer>
+</map>
